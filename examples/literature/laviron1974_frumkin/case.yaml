@@ -1,0 +1,75 @@
+# echem-lab literature case: a fit.yaml plus a `case:` block. Load it in the
+# app (Simulate → Load literature case, or Session → Load), with echemlab.api.load_model,
+# or with echemlab.literature.read_case, which also reads the targets.
+#
+# Laviron 1974: a reversible couple, both forms adsorbed (a closed, Nernstian layer) with
+# Frumkin interactions between the adsorbed molecules. Theory only, no experiment of its
+# own: the peak's height Ψ_p = (4 − 2νGθ_T)⁻¹ (eq. 15), its potential (eq. 16) and its width
+# at half height nδ (eqs. 18–19) depend on νGθ_T and (a_R − a_O)νθ_T alone.
+# (Equations read on page renders, pp. 397–398.)
+# - echem-lab writes the interactions as Laviron & Roullier 1980 (surface.SurfaceModel):
+#   νGθ_T = g = λ − γ − μ + β and the shift (a_R − a_O)νθ_T = λ − γ + μ − β; here γ = 0.
+#   The file's own layer is g = 1 (λ = β = 0.5); each row sets its g, or the shift.
+# - The targets are the closed forms at 25 °C (RT/F = 25.6926 mV), not numbers read off
+#   Figs. 1–2: Ψ_p of eq. 15, nδ of eqs. 18–19 (90.58 mV at g = 0, the Langmuir peak), and
+#   E_p − E⁰ = (RT/nF)(a_R − a_O)νθ_T of eq. 16 with b_O = b_R. The same as
+#   tests/test_surface.py::test_frumkin_peak_height_and_width and ::test_frumkin_shift.
+# - Γ = 1e-10 mol/cm², 1 mm², CV ±0.5 V at 0.1 V/s: CHOSEN (Ψ is dimensionless; eq. 13).
+schema: 2
+network:
+  rate_convention: IUPAC
+  pH: null
+  pH_ref: 0.0
+  species:
+  - {name: S0, phase: ads}
+  - {name: S1, phase: ads}
+  phases:
+    ads: {Gamma: S.Gamma, beta: S.beta, gamma: S.gamma, lambda: S.lambda, mu: S.mu}
+  reactions:
+  - {label: ET1, lhs: {S1: 1}, rhs: {S0: 1}, electrons: 1, protons: 0, law: bv,
+     params: {E0: ET1.E0}}
+  values: {ET1.E0: 0.0, S.Gamma: 1.0e-10, S.beta: 0.5, S.gamma: 0.0, S.lambda: 0.5,
+    S.mu: 0.0}
+electrode: {geometry: planar, area_mm2: 1.0}
+waveform: {technique: CV, E_start: -0.5, E_vertex: 0.5, scan_rate_V_s: 0.1}
+fit: [S.lambda]
+case:
+  key: laviron1974_frumkin
+  type: "Layer, Frumkin"
+  label: "Laviron 1974"
+  title: "Adsorbed layer with Frumkin interactions (Laviron 1974)"
+  caption: "Attraction between adsorbed molecules narrows and heightens the surface peak,
+    repulsion broadens it; unequal interactions move it."
+  citation: "Laviron, E. Surface linear potential sweep voltammetry: equation of the peaks
+    for a reversible reaction when interactions between the adsorbed molecules are taken
+    into account. J. Electroanal. Chem. 52 (1974) 395–402."
+  doi: 10.1016/S0022-0728(74)80449-3
+  source: "Eq. 13 (i = (F²/RT)n²vAΓ_TΨ) and eq. 15 (Ψ_p = (4 − 2νGθ_T)⁻¹), p. 397;
+    eq. 16 (E_p), p. 397; eqs. 18–19 (nδ), p. 398; Figs. 1–2, pp. 397–398"
+  short_citation: Laviron, J. Electroanal. Chem. 52 (1974) 395–402
+  potentials: "E − E⁰′, no reference electrode"
+  # the peak of the narrowest row (g = 1.5, nδ = 15 mV) needs a fine output grid
+  sample_mV: 0.05
+  # as the suite's own checks: Ψ_p to 1e-3, the width to 0.2 mV, E_p to 0.1 mV
+  tolerance: {psi_p_ads: 0.001, fwhm_mV: 0.2, Ep_mV: 0.1}
+  # provenance of every constant (literature.case_tables: README, manual ch. 8)
+  parameters:
+    "ET1.E0": "chosen: potentials from E⁰′ (b_O = b_R, so E_p = E⁰′ without a shift)"
+    "S.Gamma": "chosen: Ψ is dimensionless (eq. 13); 1e-10 mol/cm², about a monolayer"
+    "S.beta": "chosen: half of g = νGθ_T = 1 (Laviron–Roullier β); rows set their own"
+    "S.lambda": "chosen: half of g = νGθ_T = 1 (Laviron–Roullier λ); rows set their own"
+    "S.gamma": "chosen: 0"
+    "S.mu": "chosen: 0; the shift row sets μ = 0.5"
+  targets:
+  # νGθ_T = g: Ψ_p = 1/(4 − 2g) (eq. 15), nδ = (2RT/F)|ln[(1+β)/(1−β)] − gβ| with
+  # β = √(2−g)/√(4−g) (eqs. 18–19), E_p = E⁰′ (eq. 16, a_R = a_O)
+  - {label: g -1, set: {S.lambda: -0.5, S.beta: -0.5}, expect: {psi_p_ads: 0.166667,
+     fwhm_mV: 145.833, Ep_mV: 0.0}}
+  - {label: g 0, set: {S.lambda: 0.0, S.beta: 0.0}, expect: {psi_p_ads: 0.25,
+     fwhm_mV: 90.579, Ep_mV: 0.0}}
+  - {label: g 1, expect: {psi_p_ads: 0.5, fwhm_mV: 38.005, Ep_mV: 0.0}}
+  - {label: g 1.5, set: {S.lambda: 0.75, S.beta: 0.75}, expect: {psi_p_ads: 1.0,
+     fwhm_mV: 14.984, Ep_mV: 0.0}}
+  # eq. 16: (a_R − a_O)νθ_T = λ + μ = 1 with g = λ − μ = 0: E_p − E⁰′ = RT/F, Langmuir shape
+  - {label: shift, set: {S.beta: 0.0, S.mu: 0.5}, expect: {psi_p_ads: 0.25,
+     fwhm_mV: 90.579, Ep_mV: 25.693}}

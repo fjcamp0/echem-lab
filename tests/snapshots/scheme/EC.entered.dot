@@ -1,0 +1,15 @@
+digraph scheme {
+  graph [rankdir=TB, bgcolor=white, nodesep=0.6, ranksep=0.7, labelloc=b, fontname=Helvetica, fontsize=12, label="EC"];
+  node [fontname=Helvetica, fontsize=11, margin="0.12,0.06"];
+  edge [fontname=Helvetica, fontsize=9];
+  s0 [label="Ox\nD = 7e-06 cm²/s\nbulk 1 mM", shape=box, style="rounded,solid", color="#2E2E2E", fontcolor="#2E2E2E"];
+  s1 [label="Red\nD = 7e-06 cm²/s", shape=box, style="rounded,solid", color="#2E2E2E", fontcolor="#2E2E2E"];
+  s2 [label="P\nD = 7e-06 cm²/s", shape=box, style="rounded,solid", color="#2E2E2E", fontcolor="#2E2E2E"];
+  s0 -> s1 [label="ET1 · +e⁻\nE⁰ = 0.000 V\nNernstian", style=solid, color="#2E2E2E", fontcolor="#2E2E2E", dir=both];
+  s1 -> s2 [label="C1 · first order\nk = 1 s⁻¹", style=solid, color="#2E2E2E", fontcolor="#2E2E2E"];
+  {rank=same; s0;}
+  {rank=same; s1; s2;}
+  top [style=invis, shape=point, width=0.01];
+  {rank=min; top;}
+  top -> s0 [style=invis];
+}

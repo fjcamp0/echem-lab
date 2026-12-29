@@ -1,0 +1,48 @@
+# echem-lab mechanism. Load it in the app's mechanism builder.
+# Units: D cm²/s, c mM, E0 V (at pH_ref when H⁺ > 0), k0 cm/s,
+# k s⁻¹ (first order) or M⁻¹ s⁻¹ (second order). .nan = still to fill in.
+schema: 1
+mechanism:
+  name: Dopamine (2e⁻/2H⁺, cyclization)
+  species:
+  - name: DA
+    D_cm2_s: .nan
+    c_mM: 1.0
+  - name: DAQ
+    D_cm2_s: .nan
+    c_mM: 0.0
+  - name: LDAC
+    D_cm2_s: .nan
+    c_mM: 0.0
+  - name: DAC
+    D_cm2_s: .nan
+    c_mM: 0.0
+  transfers:
+  - ox: DAQ
+    red: DA
+    E0: .nan
+    n: 2
+    k0_cm_s: null
+    alpha: 0.5
+    protons: 2
+  - ox: DAC
+    red: LDAC
+    E0: .nan
+    n: 2
+    k0_cm_s: null
+    alpha: 0.5
+    protons: 2
+  chemistry:
+  - kind: first_order
+    reactants:
+    - DAQ
+    products:
+    - LDAC
+    k: .nan
+    kb: null
+    pKa: .nan
+    active_form: base
+  pH: 7.0
+  pH_ref: 0.0
+  notes: E0 values are at pH_ref (0 by default). Fill in E0, k and the amine pKa from
+    your literature source. Adsorption on carbon is not modelled.

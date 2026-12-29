@@ -1,0 +1,64 @@
+[project]
+name = "echem-lab"
+version = "2.0.0"
+description = "Electrochemical simulation and parameter fitting, built on and validated against Soft Potato, with a Streamlit interface"
+readme = "README.md"
+license = { text = "GPL-3.0-only" }
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.24",
+  # Capped below the next major: surface.py reads Radau dense-output internals (Q, h),
+  # guarded by tests/test_upstream_sentinels.py::test_scipy_radau_dense_output_layout_guard.
+  "scipy>=1.11,<2",
+  "pandas>=2.0",
+  "altair>=5.0",
+  "streamlit>=1.51",
+  "PyYAML>=6.0",
+  "pybaselines>=1.1",
+  # Figure export (app_parts/figures.py).
+  "matplotlib>=3.8",
+]
+
+
+[project.optional-dependencies]
+test = ["pytest>=8", "pytest-xdist>=3.6", "ruff>=0.16", "hypothesis>=6.100"]
+# Soft Potato left the runtime dependencies in 2.0: echem-lab was built on and
+# validated against it, and its 3.4.2 curves are frozen test fixtures
+# (tests/fixtures/softpotato_3_4_2). This extra installs it for the cross-check tests that
+# run it live (tests/softpotato_live.py; they skip without it) and for the fixtures'
+# capture script. Pinned exactly: the fixtures and live tolerances are 3.4.2's.
+crosscheck = ["softpotato==3.4.2"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["echemlab*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+# Spread tests over all cores; worksteal rebalances when a few slow tests cluster in one file.
+addopts = "-n auto --dist worksteal"
+markers = [
+    "slow: takes several seconds; skip on quick runs with -m \"not slow\"",
+    "resolution_check: keep fit_sweeps' default end-of-fit resolution check (conftest turns it off)",
+]
+
+[tool.ruff]
+# PEP 8 with a 100-character line; the Python floor of requires-python.
+line-length = 100
+target-version = "py310"
+exclude = [".claude", "**/venv", "**/.venv", "**/site-packages", "dev_plan"]  # dev_plan: notes, not code
+
+[tool.ruff.lint]
+# E/W pycodestyle, F pyflakes, I isort; D100/D103: a module docstring and a docstring on
+# every public function, nothing else from pydocstyle.
+select = ["E", "W", "F", "I", "D100", "D103"]
+# integrators.py and bdf.py are vendored copies of SciPy's Radau and BDF: their upstream
+# names (the iteration-matrix identity `I`) are kept so upstream changes port line by line.
+per-file-ignores = { "echemlab/integrators.py" = ["E741"], "echemlab/bdf.py" = ["E741"] }
+
+[tool.ruff.lint.isort]
+known-first-party = ["echemlab", "app_parts"]

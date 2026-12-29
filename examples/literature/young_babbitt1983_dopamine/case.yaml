@@ -1,0 +1,111 @@
+# echem-lab literature case: a fit.yaml plus a `case:` block. Load it in the
+# app (Simulate → Load literature case, or Session → Load), with echemlab.api.load_model,
+# or with echemlab.literature.read_case, which also reads the targets.
+#
+# Dopamine, ECE: DA ⇌ DAQ + 2e⁻ + 2H⁺ (o-quinone), DAQ → LDAC (intramolecular 1,4-addition
+# of the free amine: leucodopaminechrome, the paper's cyclodopamine), LDAC ⇌ DAC + 2e⁻ +
+# 2H⁺ (dopaminechrome, the paper's dopaminochrome). Young & Babbitt 1983 measured the
+# cyclization; no paper read prints an E⁰′ for either couple, so both E⁰ are INFERRED.
+# The paper names the sequence ECC (p. 563): its last step is the homogeneous exchange
+# DAQ + LDAC → DA + DAC (Scheme I, p. 565). This case oxidizes LDAC at the
+# electrode only (ECE), a CHOICE; the rate targets do not depend on it, a simulated
+# chronoamperogram would.
+# Values (potentials vs SCE, as the paper's):
+# - C1.k = kc = 25.6 s⁻¹, the intrinsic cyclization of the free-amine quinone at 25 °C
+#   (Table IV, p. 564), PRINTED. It belongs with C1.pKa = 9.58, which the paper takes as
+#   the microscopic Ka of the quinone's ammonium group from a titration of the 3,4-dimethoxy
+#   analogue of dopamine (3,4-dimethoxyphenethylamine; the name is ours), p. 564, PRINTED.
+#   The data fix Ka·kc (6.7e-9 M s⁻¹), not each separately: with another pKa, kc changes
+#   too. Dopamine's own amine pKa (10.63, Lewis 1954) is not this one.
+# - Gate: k_obs = kc/(1 + 10^(pKa − pH)). Below the pKa it is the paper's eq. 1 (p. 564),
+#   1/k_o = [H⁺]/(Ka kc) + 1/k1, with the deprotonation k1 fast, k_o = Ka·kc/[H⁺]; the two
+#   differ by < 0.003 in log₁₀ over pH 6.33–7.26. The paper's k1 is finite (≈ 0.3 s⁻¹ from
+#   the intercept of eq. 1 refitted to Table III; not printed), so the gate runs high, most
+#   at pH 7.26 (0.14 in log₁₀).
+# - ET1.E0 = 0.594496 V at pH_ref 0, INFERRED: the midpoint of the peaks in 1 M HClO₄
+#   (pH 0.60, 25 °C, 0.050 V/s, carbon paste), (0.648 + 0.470)/2 = 0.559 V (p. 562),
+#   moved to pH 0 by 59.16 mV/pH (2e⁻/2H⁺). The paper calls the wave irreversible and
+#   computes its i_pa with α = 0.5 (p. 562); with α = 0.5 the peak midpoint is E⁰′. The
+#   quinone does not cyclize at pH 0.60 (k_obs ≈ 3e-8 s⁻¹ by eq. 1). Check: the line
+#   predicts 0.192 V at pH 6.81; the A/A′ midpoint read off Fig. 4 (p. 563) is about 0.215 V.
+# - ET2.E0 = 0.172878 V at pH_ref 0, INFERRED: the midpoint of LDAC/DAC's peaks B and B′
+#   read off Fig. 4 (p. 563, pH 6.81, 25 °C, 0.050 V/s): −0.13 and −0.33 V, so −0.23 V
+#   (±30–50 mV, a figure reading), moved to pH 0 by 59.16 mV/pH (2e⁻/2H⁺ ASSUMED: no slope
+#   printed).
+# - D = 0.54e-5 cm²/s, dopamine's by chronoamperometry in 1 M HClO₄ at 25 °C (p. 562),
+#   PRINTED; CHOSEN equal for DAQ, LDAC and DAC (none measured).
+# - Both couples Nernstian (k⁰ None), CHOSEN: the paper gives no k⁰, and the targets do not
+#   depend on it. Electrode area 37 mm² (0.37 cm², p. 565); 1 mM dopamine, INFERRED (1 mM
+#   is printed for 1b, p. 562; Fig. 4 used 3.0 mM); CV 0.2 → 0.9 V vs SCE at 0.050 V/s,
+#   the paper's scan rate.
+schema: 2
+network:
+  rate_convention: IUPAC
+  name: Dopamine (Young & Babbitt 1983)
+  notes: 'Dopamine ECE: DA ⇌ DAQ (2e⁻/2H⁺), DAQ → LDAC gated by the free amine of the
+    quinone (kc 25.6 s⁻¹ at 25 °C, pKa 9.58; Young & Babbitt 1983 Table IV and p. 564),
+    LDAC ⇌ DAC (2e⁻/2H⁺). E⁰ vs SCE at pH 0, both inferred: DA/DAQ from the peak midpoint
+    in 1 M HClO₄ (p. 562), LDAC/DAC read off Fig. 4. D of dopamine for every species.'
+  reference: SCE
+  pH: 7.01
+  pH_ref: 0.0
+  species:
+  - {name: DA, phase: sol, D_cm2_s: 5.4e-06, amount: 1.0}
+  - {name: DAQ, phase: sol, D_cm2_s: 5.4e-06, amount: 0.0}
+  - {name: LDAC, phase: sol, D_cm2_s: 5.4e-06, amount: 0.0}
+  - {name: DAC, phase: sol, D_cm2_s: 5.4e-06, amount: 0.0}
+  reactions:
+  - {label: ET1, lhs: {DAQ: 1}, rhs: {DA: 1}, electrons: 2, protons: 2, law: bv,
+     params: {E0: ET1.E0}}
+  - {label: ET2, lhs: {DAC: 1}, rhs: {LDAC: 1}, electrons: 2, protons: 2, law: bv,
+     params: {E0: ET2.E0}}
+  - {label: C1, lhs: {DAQ: 1}, rhs: {LDAC: 1}, electrons: 0, protons: 0,
+     law: mass_action, params: {kf: C1.k, gate_pKa: C1.pKa}, gate: base}
+  values: {ET1.E0: 0.594496, ET2.E0: 0.172878, C1.k: 25.6, C1.pKa: 9.58}
+electrode: {geometry: planar, area_mm2: 37.0}
+waveform: {technique: CV, E_start: 0.2, E_vertex: 0.9, scan_rate_V_s: 0.05}
+numerics: {rtol: 1.0e-08, mesh_refine: 1.0, engine: auto}
+fit: [C1.k]
+case:
+  key: young_babbitt1983_dopamine
+  type: "2e⁻/2H⁺ ECE"
+  label: "Young & Babbitt 1983, dopamine"
+  title: "Dopamine: the quinone cyclizes through its free amine (Young & Babbitt 1983)"
+  caption: "Dopamine's o-quinone closes to leucodopaminechrome only with its amine
+    deprotonated: the observed rate rises about ten-fold per pH unit well below the pKa
+    (Table III: 6.4-fold from pH 6.33 to 7.26)."
+  citation: "Young, T. E.; Babbitt, B. W. Electrochemical study of the oxidation of
+    α-methyldopamine, α-methylnoradrenaline, and dopamine. J. Org. Chem. 48 (1983)
+    562–566."
+  doi: 10.1021/jo00152a029
+  source: "Table III, p. 564 (k_o of dopamine against pH, 25 °C); Table IV, p. 564 (kc);
+    eq. 1 and the quinone pKa 9.58, p. 564; peaks in 1 M HClO₄ and D, p. 562; Fig. 4,
+    p. 563 (peaks B, B′)"
+  short_citation: Young & Babbitt, J. Org. Chem. 48 (1983) 562–566
+  potentials: "vs SCE, as the paper's; declared as SCE"
+  sample_mV: 0.5
+  # tolerance 0.15: the largest residual is 0.137 (pH 7.26), set by the finite k1 the gate
+  # leaves out; the scatter (median 9.3 %, 0.04 in log₁₀, p. 564) is smaller.
+  tolerance: {log10_k_obs: 0.15, E_mid_mV: 1.0}
+  # provenance of every constant (literature.case_tables: README, manual ch. 8)
+  parameters:
+    "D.DA": "printed: 0.54e-5 cm²/s, chronoamperometry in 1 M HClO₄, 25 °C, p. 562"
+    "D.*": "chosen: equal to dopamine's (none measured)"
+    "c.DA": "inferred: 1 mM, as printed for 1b in 1 M HClO₄ (p. 562); the paper's i_pa for dopamine (114.8 µA, p. 562) is reproduced with 1.0 mM"
+    "c.*": "chosen: none in the bulk"
+    "pH": "chosen: the file's pH (7.01, a Table III row); each row sets its own"
+    "ET1.E0": "inferred: peak midpoint in 1 M HClO₄, (0.648 + 0.470)/2 = 0.559 V vs SCE at pH 0.60 (p. 562), to pH 0 by 59.16 mV/pH"
+    "ET2.E0": "inferred: peaks B/B′ read off Fig. 4 (p. 563, pH 6.81), −0.23 V vs SCE, to pH 0 by 59.16 mV/pH (assumed)"
+    "C1.k": "printed: kc = 25.6 s⁻¹ at 25 °C, Table IV, p. 564"
+    "C1.pKa": "printed: 9.58, titration of the 3,4-dimethoxy analogue of dopamine, taken as the microscopic Ka of the quinone's ammonium, p. 564"
+  targets:
+  # Table III, 25 °C column: k_o (s⁻¹) → log₁₀ (not simulated: literature.observed_rate)
+  - {label: pH 6.33, set: {pH: 6.33}, expect: {log10_k_obs: -1.853872}}
+  - {label: pH 6.56, set: {pH: 6.56}, expect: {log10_k_obs: -1.698970}}
+  - {label: pH 6.81, set: {pH: 6.81}, expect: {log10_k_obs: -1.387216}}
+  - {label: pH 7.01, set: {pH: 7.01}, expect: {log10_k_obs: -1.251812}}
+  - {label: pH 7.26, set: {pH: 7.26}, expect: {log10_k_obs: -1.050610}}
+  # 1 M HClO₄, pH 0.60: the CV's midpoint is the inferred E⁰′, 0.559 V vs SCE (p. 562).
+  # A check of the file, not of the paper: ET1.E0 was taken from this row, and the
+  # Nernstian couple will not reproduce the paper's 178 mV separation.
+  - {label: 1 M HClO4, set: {pH: 0.6}, expect: {E_mid_mV: 559.0}}

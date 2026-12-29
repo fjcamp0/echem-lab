@@ -1,0 +1,18 @@
+digraph scheme {
+  graph [rankdir=TB, bgcolor=white, nodesep=0.6, ranksep=0.7, labelloc=b, fontname=Helvetica, fontsize=12, label="Dopamine (2e⁻/2H⁺, cyclization)"];
+  node [fontname=Helvetica, fontsize=11, margin="0.12,0.06"];
+  edge [fontname=Helvetica, fontsize=9];
+  s0 [label="DA\nD = ? cm²/s\nbulk 1 mM\n⚠ missing: D", shape=box, style="rounded,dashed", color="#9A5B00", fontcolor="#9A5B00"];
+  s1 [label="DAQ\nD = ? cm²/s\n⚠ missing: D", shape=box, style="rounded,dashed", color="#9A5B00", fontcolor="#9A5B00"];
+  s2 [label="LDAC\nD = ? cm²/s\n⚠ missing: D", shape=box, style="rounded,dashed", color="#9A5B00", fontcolor="#9A5B00"];
+  s3 [label="DAC\nD = ? cm²/s\n⚠ missing: D", shape=box, style="rounded,dashed", color="#9A5B00", fontcolor="#9A5B00"];
+  s1 -> s0 [label="ET1 · +2 e⁻ (+2 H⁺)\nE⁰ = ? V at pH_ref 0\nNernstian\n⚠ missing: E⁰", style=dashed, color="#9A5B00", fontcolor="#9A5B00", dir=both];
+  s3 -> s2 [label="ET2 · +2 e⁻ (+2 H⁺)\nE⁰ = ? V at pH_ref 0\nNernstian\n⚠ missing: E⁰", style=dashed, color="#9A5B00", fontcolor="#9A5B00", dir=both];
+  s1 -> s2 [label="C1 · first order\nk = ? s⁻¹\nonly the base form reacts (pKa ?)\n⚠ missing: k, pKa", style=dashed, color="#9A5B00", fontcolor="#9A5B00"];
+  {rank=same; s3;}
+  {rank=same; s1; s2;}
+  {rank=same; s0;}
+  top [style=invis, shape=point, width=0.01];
+  {rank=min; top;}
+  top -> s3 [style=invis];
+}

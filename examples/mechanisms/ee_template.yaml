@@ -1,0 +1,37 @@
+# echem-lab mechanism. Load it in the app's mechanism builder.
+# Units: D cm²/s, c mM, E0 V (at pH_ref when H⁺ > 0), k0 cm/s,
+# k s⁻¹ (first order) or M⁻¹ s⁻¹ (second order). .nan = still to fill in.
+schema: 2
+mechanism:
+  name: EE
+  species:
+  - name: A
+    D_cm2_s: 1.0e-05
+    c_mM: 1.0
+  - name: B
+    D_cm2_s: 1.0e-05
+    c_mM: 0.0
+  - name: C
+    D_cm2_s: 1.0e-05
+    c_mM: 0.0
+  transfers:
+  - ox: B
+    red: A
+    E0: 0.2
+    n: 1
+    k0_cm_s: 0.01
+    alpha: 0.5
+    protons: 0
+  - ox: C
+    red: B
+    E0: 0.5
+    n: 1
+    k0_cm_s: 0.01
+    alpha: 0.5
+    protons: 0
+  chemistry: []
+  pH: null
+  pH_ref: 0.0
+  notes: 'Two one-electron oxidations in a row, A → B → C. For a reduction, put the
+    bulk species as ''ox'' of ET1. Illustrative values, not a compound''s: replace
+    them with your own.'

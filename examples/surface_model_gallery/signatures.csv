@@ -1,0 +1,11 @@
+slug,variant,dlogIp_dlogv,dlogQ_dlogv,Ep_half_mV_slow,Ep_half_mV_fast,dEp_mV_slow,dEp_mV_fast,dEpf_dlogv_mV,Q_uC_slow,Q4_Q1_slow,Q4_Q1_fast
+01_ideal_layer,Ideal Langmuir layer,1,0,45.295,45.295,6.38378e-13,8.32667e-14,-0.00165369,0.682151,1,1
+02_frumkin_attractive,Attractive Frumkin (νGθ_T = 1.5),1.00004,1.28934e-15,8.43548,8.43548,2.77556e-14,0,-0.0583017,0.682151,1,1
+03_frumkin_phase,Frumkin phase transition (νGθ_T = 7),0.952255,-8.05835e-15,1.6171,2.85523,179.85,242.258,14.9831,0.682151,1,1
+04_e0_dispersion,E⁰′ dispersion (σ = 50 mV),1,6.44668e-16,77.4253,77.4253,2.02616e-12,1.11022e-12,-0.000409186,0.68215,1,1
+05_kinetic_layer,Butler–Volmer layer (k_s = 1 s⁻¹),0.931656,-1.29752e-10,47.6703,74.3914,14.4796,305.359,73.0686,0.682151,1,1
+06_nernstian_film,Nernstian finite film (τ = 1 s),0.729277,-0.0663815,45.5567,56.8296,6.54298,58.2307,13.9066,0.682151,1,0.669439
+07_kinetic_film,"Kinetic finite film (τ = 1 s, k_s = 1 s⁻¹)",0.684615,-0.0843177,48.1942,89.9209,20.1911,233.397,55.3241,0.682151,1,0.597242
+08a_layer_loss,Layer losing S1 (k_des = 0.01 s⁻¹),0.998473,-1.17064e-08,45.1302,45.2877,1.3344,0.0162683,0.294044,0.682151,0.0907179,0.976285
+08b_film_loss,"Film losing S1 (τ = 1 s, k_des = 0.01 s⁻¹)",0.727838,-0.0663556,45.4088,56.8314,5.18202,58.2019,14.1299,0.682151,0.0915385,0.656846
+09_dissolved,"Dissolved couple (diffusion, 0.035 mM)",0.499988,-0.500001,56.8321,56.8342,57.9086,57.9168,0.00674685,5.37986,0.687047,0.687045

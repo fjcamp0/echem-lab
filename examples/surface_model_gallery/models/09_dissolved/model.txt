@@ -1,0 +1,10 @@
+# Dissolved couple (diffusion, 0.035 mM)
+S0 = S1 + e
+#
+# The variables list:
+#   D (D[S0]) = 1e-05 cm²/s
+#   c bulk (c[S0]) = 0.035 mM
+#   D (D[S1]) = 1e-05 cm²/s
+#   c bulk (c[S1]) = 0 mM
+#   kinetics (ET[S1/S0].kinetics): Nernstian
+#   E⁰ (ET[S1/S0].E0) = 0.2 V

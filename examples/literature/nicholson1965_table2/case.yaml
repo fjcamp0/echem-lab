@@ -1,0 +1,63 @@
+# echem-lab literature case: a fit.yaml plus a `case:` block. Load it in the app
+# (Simulate → Load literature case, or Session → Load), with echemlab.api.load_model, or
+# with echemlab.literature.read_case, which also reads the targets.
+#
+# Nicholson 1965, Table II: Cd²⁺ + 2e⁻ ⇌ Cd(Hg) at a hanging mercury drop, four scan rates.
+# Values and where each comes from:
+# - n = 2; k_s per row, Table II (p. 1354): 0.25, 0.25, 0.24, 0.23 cm/s; 0.24 below.
+# - c = 0.2 mM: "ca. 2 × 10⁻⁴ M CdSO₄" (p. 1354; the exact value was not determined).
+# - D = 1.1e-5 cm²/s, both forms: not printed (the paper used Okinaka's values); inferred
+#   by us from Table II's k_s/(ψ√v) through eq. 17 with γ^α = 1.
+# - α = 0.5: the working curve (Fig. 3, Table I) the paper read ψ from is drawn for
+#   α = 0.5. The paper's own estimate for Cd, α = 0.25 (p. 1354), enters only γ^α = 1;
+#   run at α = 0.25 the rows come out 1.9-4.0 mV lower (README).
+# - Potentials: from E⁰′ (the theory's E_1/2). The experiment started at −0.370 V vs SCE
+#   with a 300 mV triangle; E_1/2 of Cd is not printed, so the window here is Table I's:
+#   start at ξ = 6.5 (6.5 RT/2F = 83.5 mV), switch 141/n = 70.5 mV past E⁰′.
+# - Planar semi-infinite diffusion, the paper's own model (not the amalgam inside the drop).
+schema: 2
+chemistry:
+  mechanism: E
+  kinetics: butler_volmer
+  E0: 0.0
+  n: 2
+  D_ox_cm2_s: 1.1e-05
+  D_red_cm2_s: 1.1e-05
+  c_ox_mM: 0.2
+  c_red_mM: 0.0
+  k0_cm_s: 0.24
+  alpha: 0.5
+electrode: {geometry: planar, area_mm2: 1.0}
+waveform: {technique: CV, E_start: 0.0835, E_vertex: -0.0705, scan_rate_V_s: 48.0}
+numerics: {rtol: 1.0e-08, mesh_refine: 1.0, engine: auto}
+fit: [k0_cm_s]
+case:
+  key: nicholson1965_table2
+  type: "E"
+  label: "Nicholson 1965, quasi-reversible"
+  title: "Quasi-reversible E: k_s of Cd²⁺ from ΔE_p (Nicholson 1965)"
+  caption: "ΔE_p grows with scan rate as electron transfer lags: the measurement behind
+    every k⁰-from-ΔE_p estimate."
+  citation: "Nicholson, R. S. Theory and application of cyclic voltammetry for measurement
+    of electrode reaction kinetics. Anal. Chem. 37 (1965) 1351–1355."
+  doi: 10.1021/ac60230a016
+  source: "Table II, p. 1354 (v, n·ΔE_p, ψ, k_s); Table I, p. 1353 (the working curve)"
+  short_citation: Nicholson, Anal. Chem. 37 (1965) 1351–1355
+  potentials: "E − E⁰′, no reference electrode (E_1/2 of Cd is not printed)"
+  sample_mV: 0.5
+  # Table II reads ΔE_p to ±2 mV (p. 1354), ±4 mV in n·ΔE_p, and D is inferred: 3 mV is
+  # tighter than the experiment's own error and is held as a regression bound.
+  tolerance: {n_dEp_mV: 3.0}
+  # provenance of every constant (literature.case_tables: README, manual ch. 8)
+  parameters:
+    "D.*": "inferred: from Table II's k_s/(ψ√v) through eq. 17; not printed"
+    "c.Ox": "printed: \"ca. 2 × 10⁻⁴ M\" CdSO₄, p. 1354"
+    "c.Red": "chosen: none in the bulk"
+    "ET1.E0": "chosen: potentials from E⁰′ (the theory's E_1/2)"
+    "ET1.k0": "printed: k_s of Table II, p. 1354 (0.23–0.25; each row sets its own)"
+    "ET1.alpha": "chosen: the α of the working curve the paper read ψ from (Fig. 3, Table I)"
+  targets:
+  - {label: v 48, set: {W.scan_rate: 48.0, P.k0_cm_s: 0.25}, expect: {n_dEp_mV: 94}}
+  - {label: v 60, set: {W.scan_rate: 60.0, P.k0_cm_s: 0.25}, expect: {n_dEp_mV: 98}}
+  - {label: v 90, set: {W.scan_rate: 90.0, P.k0_cm_s: 0.24}, expect: {n_dEp_mV: 108}}
+  - {label: v 120, set: {W.scan_rate: 120.0, P.k0_cm_s: 0.23}, expect: {n_dEp_mV: 115}}

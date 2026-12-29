@@ -1,0 +1,74 @@
+# echem-lab literature case: a fit.yaml plus a `case:` block. Load it in the app
+# (Simulate → Load literature case, or Session → Load), with echemlab.api.load_model, or
+# with echemlab.literature.read_case, which also reads the targets.
+#
+# Savéant & Su 1984: homogeneous redox catalysis, P + e⁻ ⇌ Q (the catalyst), then
+# Q + A → P + B in solution (k₁, −d[Q]/dt = k₁[Q][A], the rate of reaction as echem-lab
+# writes it). Two parameters, λ₁ = (RT/F)k₁c_P°/v and γ = c_A°/c_P°; the zone diagram
+# (Fig. 1, p. 343) maps them to the limiting regimes of Table 1 (p. 344). Dimensionless
+# theory: the values are chosen. c_P° = 1 mM and v = 0.1 V/s, so k₁ = λ₁ · 3892.17 M⁻¹ s⁻¹
+# and c_A° = γ mM; each row sets one point (log γ, log λ₁) deep inside a zone (read
+# by eye on Fig. 1, ±0.2 log units).
+# - D = 1e-5 cm²/s for every species, E⁰ = 0, planar, LSV, 25 °C. B is kept as a species.
+# - Table 1, not the text of p. 345, whose KT formulas are misprinted.
+schema: 2
+network:
+  rate_convention: IUPAC
+  name: Redox catalysis (Savéant & Su 1984)
+  notes: "P + e ⇌ Q, Q + A → P + B; λ₁ = (RT/F)k₁c_P/v, γ = c_A/c_P (Savéant & Su 1984).
+    The file's own point is KT1, (log γ, log λ₁) = (1.8, 4.1)."
+  pH: null
+  pH_ref: 0.0
+  species:
+  - {name: P, phase: sol, D_cm2_s: 1.0e-05, amount: 1.0}
+  - {name: Q, phase: sol, D_cm2_s: 1.0e-05, amount: 0.0}
+  - {name: A, phase: sol, D_cm2_s: 1.0e-05, amount: 63.0957}
+  - {name: B, phase: sol, D_cm2_s: 1.0e-05, amount: 0.0}
+  reactions:
+  - {label: ET1, lhs: {P: 1}, rhs: {Q: 1}, electrons: 1, protons: 0, law: bv,
+     params: {E0: ET1.E0}}
+  - {label: C1, lhs: {Q: 1, A: 1}, rhs: {P: 1, B: 1}, electrons: 0, protons: 0,
+     law: mass_action, params: {kf: C1.k}}
+  values: {ET1.E0: 0.0, C1.k: 4.89996e+07}
+electrode: {geometry: planar, area_mm2: 1.0}
+waveform: {technique: LSV, E_start: 0.3, E_vertex: -0.15, scan_rate_V_s: 0.1}
+numerics: {rtol: 1.0e-08, mesh_refine: 1.0, engine: auto}
+fit: [C1.k]
+case:
+  key: saveant_su1984_catalysis
+  type: "EC′"
+  label: "Savéant & Su 1984, zone diagram"
+  title: "Redox catalysis: the zone diagram (Savéant & Su 1984)"
+  caption: "One catalytic wave, three faces: no catalysis, an S-shaped plateau, or a
+    peak at the foot when the substrate runs out (total catalysis)."
+  citation: "Savéant, J.-M.; Su, K. B. Homogeneous redox catalysis of electrochemical
+    reaction. Part VI. Zone diagram representation of the kinetic regimes. J. Electroanal.
+    Chem. 171 (1984) 341–349."
+  doi: 10.1016/0022-0728(84)80125-4
+  source: "Table 1, p. 344 (zones D, KS, KT: Ψ_p, ξ_p, ξ_p − ξ_p/2, KS plateau); Fig. 1,
+    p. 343 (the zone of each point); definitions pp. 341–343"
+  short_citation: Savéant, Su, J. Electroanal. Chem. 171 (1984) 341–349
+  potentials: "E − E⁰_PQ (dimensionless theory), no reference electrode"
+  sample_mV: 0.5
+  # Tolerances: currents 2 % (KS) and 3 % (KT), potentials 2 mV (KS) and 5 mV
+  # (KT); D is the reversible wave, printed to 3 digits.
+  tolerance: {psi_p: 0.003, Ep_mV: 1.0, width_mV: 1.0}
+  # provenance of every constant (literature.case_tables: README, manual ch. 8)
+  parameters:
+    "D.*": "chosen: equal (dimensionless theory)"
+    "c.P": "chosen: c_P° = 1 mM"
+    "c.A": "chosen: γ = c_A°/c_P°, set by each row to a point of the zone diagram (Fig. 1)"
+    "c.*": "chosen: none in the bulk"
+    "ET1.E0": "chosen: potentials from E⁰"
+    "C1.k": "chosen: k₁ = λ₁ · 3892.17 M⁻¹ s⁻¹, set by each row (Fig. 1, Table 1)"
+  targets:
+  # D, (log γ, log λ₁) = (−2.5, 0): Ψ_p 0.446, ξ_p 1.11, ξ_p − ξ_p/2 2.20 (×RT/F)
+  - {label: D, set: {c.A: 0.00316228, C1.k: 3892.17}, expect: {psi_p: 0.446,
+     Ep_mV: -28.52, width_mV: 56.52}}
+  # KS, (3, −1): plateau Ψ = (λ₁γ)^½ = 10, half-wave at E⁰ (ξ = 0)
+  - {label: KS, set: {c.A: 1000.0, C1.k: 389.217}, expect: {psi_end: 10.0,
+     E_half_end_mV: 0.0}, tol: {psi_end: 0.2, E_half_end_mV: 2.0}}
+  # KT1, (1.8, 4.1): Ψ_p = 0.609γ = 38.425; ξ_p = 0.409 − ½ ln(λ₁/γ), E_p = +57.53 mV;
+  # ξ_p − ξ_p/2 = 1.41, 36.23 mV
+  - {label: KT1, set: {c.A: 63.0957, C1.k: 4.89996e+07}, expect: {psi_p: 38.425,
+     Ep_mV: 57.53, width_mV: 36.23}, tol: {psi_p: 1.15, Ep_mV: 5.0, width_mV: 2.0}}

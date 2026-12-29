@@ -1,0 +1,47 @@
+# echem-lab mechanism. Load it in the app's mechanism builder.
+# Units: D cm²/s, c mM, E0 V (at pH_ref when H⁺ > 0), k0 cm/s,
+# k s⁻¹ (first order) or M⁻¹ s⁻¹ (second order). .nan = still to fill in.
+schema: 1
+mechanism:
+  name: ECE
+  species:
+  - name: A
+    D_cm2_s: 7.0e-06
+    c_mM: 1.0
+  - name: B
+    D_cm2_s: 7.0e-06
+    c_mM: 0.0
+  - name: C
+    D_cm2_s: 7.0e-06
+    c_mM: 0.0
+  - name: D
+    D_cm2_s: 7.0e-06
+    c_mM: 0.0
+  transfers:
+  - ox: A
+    red: B
+    E0: 0.1
+    n: 1
+    k0_cm_s: 0.01
+    alpha: 0.5
+    protons: 0
+  - ox: C
+    red: D
+    E0: -0.2
+    n: 1
+    k0_cm_s: null
+    alpha: 0.5
+    protons: 0
+  chemistry:
+  - kind: first_order
+    reactants:
+    - B
+    products:
+    - C
+    k: 5.0
+    kb: null
+    pKa: null
+    active_form: base
+  pH: null
+  pH_ref: 0.0
+  notes: ''

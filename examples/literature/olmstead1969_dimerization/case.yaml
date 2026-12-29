@@ -1,0 +1,89 @@
+# echem-lab literature case: a fit.yaml plus a `case:` block. Load it in the app
+# (Simulate → Load literature case, or Session → Load), with echemlab.api.load_model, or
+# with echemlab.literature.read_case, which also reads the targets.
+#
+# EC₂, a radical dimerization: A + e⁻ ⇌ B, 2 B → B2. Dimensionless theory, so the values
+# below are chosen, not measured: they put each row at a printed value of the kinetic
+# parameter ψ = λ = k₂C*/a, a = Fv/RT (Olmstead 1969 eq. 7 and Table II; Andrieux 1970
+# p. 151).
+# - k₂ = 1000 M⁻¹ s⁻¹ BY LOSS OF B (−d[B]/dt = k₂[B]²), the papers' convention: the file
+#   says `rate_convention: loss`, and echem-lab reads it as the rate of reaction, k = k₂/2
+#   = 500 M⁻¹ s⁻¹ (d[B]/dt = −2k[B]²). With C* = 1 mM, k₂C* = 1 s⁻¹ and ψ = RT/(Fv).
+# - D = 1e-5 cm²/s for every species (the theory takes them equal); E⁰ = 0.
+# - Planar semi-infinite diffusion, LSV (the targets are forward peaks).
+schema: 2
+network:
+  rate_convention: loss
+  name: EC₂ (Olmstead 1969, Andrieux 1970)
+  notes: "Dimensionless case: k₂ = 1000 M⁻¹ s⁻¹ by loss of B (Olmstead 1969 eq. 7;
+    Andrieux 1970 Table 1), read as the rate of reaction k = 500. ψ = λ = RT/(Fv) at
+    1 mM."
+  pH: null
+  pH_ref: 0.0
+  species:
+  - {name: A, phase: sol, D_cm2_s: 1.0e-05, amount: 1.0}
+  - {name: B, phase: sol, D_cm2_s: 1.0e-05, amount: 0.0}
+  - {name: B2, phase: sol, D_cm2_s: 1.0e-05, amount: 0.0}
+  reactions:
+  - {label: ET1, lhs: {A: 1}, rhs: {B: 1}, electrons: 1, protons: 0, law: bv,
+     params: {E0: ET1.E0}}
+  - {label: C1, lhs: {B: 2}, rhs: {B2: 1}, electrons: 0, protons: 0, law: mass_action,
+     params: {kf: C1.k}}
+  values: {ET1.E0: 0.0, C1.k: 1000.0}
+electrode: {geometry: planar, area_mm2: 1.0}
+waveform: {technique: LSV, E_start: 0.4, E_vertex: -0.3, scan_rate_V_s: 0.0256926}
+numerics: {rtol: 1.0e-08, mesh_refine: 1.0, engine: auto}
+fit: [C1.k]
+case:
+  key: olmstead1969_dimerization
+  type: "EC₂"
+  label: "Olmstead 1969, dimerization"
+  title: "EC₂: radical dimerization (Olmstead 1969; Andrieux 1970)"
+  caption: "The peak moves 19.7 mV per decade with v and with C⁰: second order, unlike
+    a first-order EC."
+  citation: "Olmstead, M. L.; Hamilton, R. G.; Nicholson, R. S. Theory of cyclic
+    voltammetry for a dimerization reaction initiated electrochemically. Anal. Chem. 41
+    (1969) 260–267. Andrieux, C. P.; Nadjo, L.; Savéant, J.-M. Electrodimerization. I.
+    One-electron irreversible dimerization. Diagnostic criteria and rate determination
+    procedures for voltammetric studies. J. Electroanal. Chem. 26 (1970) 147–186."
+  doi: 10.1021/ac60271a032; 10.1016/S0022-0728(70)80072-9
+  source: "Olmstead 1969 Table II, p. 263 (ρ = 0, planar: √πχ_p and n(E⁰ − E_p));
+    Andrieux 1970 pp. 160-161 (pure-kinetic E_p, ψ_p = 0.527, 19.7 mV/decade; E_p's
+    second term misprinted, see the README) and p. 166 (zone limit log λ ≥ 0.11)"
+  short_citation: Olmstead, Hamilton, Nicholson, Anal. Chem. 41 (1969) 260–267; Andrieux, Nadjo, Savéant, J. Electroanal. Chem. 26 (1970) 147–186
+  potentials: "E − E⁰′ (dimensionless theory), no reference electrode"
+  sample_mV: 0.5
+  # Olmstead prints √πχ_p to 3 digits and n(E⁰ − E_p) to 0.1 mV.
+  tolerance: {psi_p: 0.003, E0_minus_Ep_n_mV: 1.0, Ep_mV: 0.5}
+  # provenance of every constant (literature.case_tables: README, manual ch. 8)
+  parameters:
+    "D.*": "chosen: equal, as the theory takes them"
+    "c.A": "chosen: 1 mM, so k₂C* = 1 s⁻¹ (rows change it for the concentration slope)"
+    "c.*": "chosen: none in the bulk"
+    "ET1.E0": "chosen: potentials from E⁰"
+    "C1.k": "chosen: k₂ by loss of B; puts each row at a printed ψ = k₂C*/a (Olmstead eq. 7)"
+  targets:
+  # Olmstead 1969 Table II, ρ = 0: ψ → v = RT/(Fψ) at 25 °C
+  - {label: psi 0.005, set: {W.scan_rate: 5.13852}, expect: {psi_p: 0.447,
+     E0_minus_Ep_n_mV: 28.5}}
+  - {label: psi 0.1, set: {W.scan_rate: 0.256926}, expect: {psi_p: 0.450}}
+  - {label: psi 1, set: {W.scan_rate: 0.0256926}, expect: {psi_p: 0.470,
+     E0_minus_Ep_n_mV: 23.4}}
+  - {label: psi 6, set: {W.scan_rate: 0.00428210}, expect: {psi_p: 0.499,
+     E0_minus_Ep_n_mV: 11.6}}
+  # ψ = 24 is log λ = 1.38, inside Andrieux's pure-kinetic zone (2 mV criterion, p. 166):
+  # E_p − E⁰ = (RT/F)[⅓ ln(2λ/3) − 0.902] = +0.57 mV
+  - {label: psi 24, set: {W.scan_rate: 0.00107053}, expect: {psi_p: 0.514, Ep_mV: 0.570},
+     tol: {Ep_mV: 2.0}}
+  # Andrieux 1970 pure-kinetic zone: E_p from the closed form above, ψ_p → 0.527
+  - {label: lambda 100, set: {W.scan_rate: 2.56926e-04}, expect: {Ep_mV: 12.792}}
+  - {label: lambda 1000, set: {W.scan_rate: 2.56926e-05}, expect: {Ep_mV: 32.512,
+     psi_p: 0.527}, tol: {psi_p: 0.005}}
+  - {label: lambda 100 c x10, set: {W.scan_rate: 2.56926e-04, c.A: 10.0},
+     expect: {Ep_mV: 32.512}}
+  slopes:
+  # (RT/3F) ln 10 = 19.72 mV: cathodic with v, anodic with C⁰ (Andrieux p. 161)
+  - {observable: Ep_mV, from: lambda 100, to: lambda 1000, key: W.scan_rate,
+     per_decade: -19.72, tol: 0.5}
+  - {observable: Ep_mV, from: lambda 100, to: lambda 100 c x10, key: c.A,
+     per_decade: 19.72, tol: 0.5}

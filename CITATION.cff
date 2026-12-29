@@ -1,0 +1,30 @@
+# How to cite echem-lab (Citation File Format 1.2.0, https://citation-file-format.github.io).
+# Keep in step with echemlab/__init__.py (ECHEMLAB_* constants, __version__):
+# tests/test_citation.py checks them. Soft Potato is cited separately, and only for results
+# it computed: see CITATION.md.
+# Funding (CFF 1.2.0 has no key for it, so it is a comment; echemlab.ECHEMLAB_FUNDING):
+# Grant PID2023-148218OB-C21 (HERMES), funded by MICIU/AEI/10.13039/501100011033 and by
+# ERDF/EU.
+cff-version: 1.2.0
+message: "If you use echem-lab, please cite it as below."
+type: software
+title: echem-lab
+abstract: >-
+  echem-lab is an electrochemical simulator designed by F. Javier del Campo
+  (BCMaterials). Code developed with Claude Code (Anthropic) and Codex (OpenAI).
+authors:
+  - family-names: del Campo
+    given-names: F. Javier
+    affiliation: BCMaterials
+    orcid: "https://orcid.org/0000-0002-3637-5782"
+version: 2.0.0
+date-released: 2026-12-25
+# Zenodo concept DOI: the same for every version, resolving to the latest.
+doi: 10.5281/zenodo.25595830
+license: GPL-3.0-only
+repository-code: "https://github.com/fjcamp0/echem-lab"
+keywords:
+  - electrochemistry
+  - simulation
+  - voltammetry
+  - parameter fitting

@@ -1,0 +1,23 @@
+digraph scheme {
+  graph [rankdir=TB, bgcolor=white, nodesep=0.6, ranksep=0.7, labelloc=b, fontname=Helvetica, fontsize=12, label="partial"];
+  node [fontname=Helvetica, fontsize=11, margin="0.12,0.06"];
+  edge [fontname=Helvetica, fontsize=9];
+  s0 [label="A\nD = 1e-05 cm²/s\nbulk 1 mM", shape=box, style="rounded,solid", color="#2E2E2E", fontcolor="#2E2E2E"];
+  s1 [label="B\nD = 1e-05 cm²/s", shape=box, style="rounded,solid", color="#2E2E2E", fontcolor="#2E2E2E"];
+  s2 [label="C\nD = ? cm²/s\n⚠ missing: D", shape=box, style="rounded,dashed", color="#9A5B00", fontcolor="#9A5B00"];
+  j1 [label="C1 · 2 B → A + C\nk = 1e+03 M⁻¹ s⁻¹", shape=box, fontsize=9, style="solid", color="#2E2E2E", fontcolor="#2E2E2E"];
+  u1 [label="Z\n✗ not in the species table", shape=box, style="rounded,dotted", color="#B00020", fontcolor="#B00020"];
+  j2 [label="C2 · B + Z → C\nk = ? M⁻¹ s⁻¹\n✗ invalid: see 'To fix'\n⚠ missing: k", shape=box, fontsize=9, style="dotted", color="#B00020", fontcolor="#B00020"];
+  s0 -> s1 [label="ET1 · +e⁻\nE⁰ = 0.100 V\nNernstian", style=solid, color="#2E2E2E", fontcolor="#2E2E2E", dir=both];
+  s1 -> j1 [label="C1 ×2", style=solid, color="#2E2E2E", fontcolor="#2E2E2E", arrowhead=none];
+  j1 -> s0 [label="C1", style=solid, color="#2E2E2E", fontcolor="#2E2E2E", constraint=false];
+  j1 -> s2 [label="C1", style=solid, color="#2E2E2E", fontcolor="#2E2E2E"];
+  s1 -> j2 [label="C2", style=dotted, color="#B00020", fontcolor="#B00020", arrowhead=none];
+  u1 -> j2 [label="C2", style=dotted, color="#B00020", fontcolor="#B00020", arrowhead=none];
+  j2 -> s2 [label="C2", style=dotted, color="#B00020", fontcolor="#B00020"];
+  {rank=same; s0;}
+  {rank=same; s1; s2; j1; u1; j2;}
+  top [style=invis, shape=point, width=0.01];
+  {rank=min; top;}
+  top -> s0 [style=invis];
+}

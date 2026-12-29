@@ -1,0 +1,34 @@
+# BCMaterials palette (dark blue #0D52A0, light blue #009CDE, orange #FABA63, greys),
+# same as image-lab, without the bundled fonts.
+
+[server]
+# The launchers start the app from a terminal; skip Streamlit's first-run email prompt there.
+showEmailPrompt = false
+# Measured data stay on this machine: listen on loopback only, not on the LAN.
+address = "localhost"
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#0D52A0"
+# Links in the dark blue, not the light one: #009CDE on white is 3.1:1, under WCAG AA's 4.5:1
+# for text; #0D52A0 is 7.7:1. Underlined, so a link does not rest on colour alone (1.1, E1).
+linkColor = "#0D52A0"
+linkUnderline = true
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F4F4F4"
+textColor = "#2E2E2E"
+borderColor = "#C4C4C4"
+baseRadius = "0.4rem"
+# Less empty space above the title, so the citation and the tabs start higher (1.1, E1).
+# A theme option, not CSS; Streamlit versions before it ignore it with a console warning.
+paddingTop = "1.5rem"
+chartCategoricalColors = ["#0D52A0", "#FABA63", "#009CDE", "#747373", "#C4C4C4"]
+
+[theme.sidebar]
+backgroundColor = "#F4F4F4"

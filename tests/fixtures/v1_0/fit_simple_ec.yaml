@@ -1,0 +1,50 @@
+# echem-lab fit configuration. Apply it to a folder with:
+#   cd echem-lab && uv run python fit_folder.py --data-dir <folder> --config <this file>
+# Units: V, cm²/s, mM, cm/s, mm², µm. Results are computed with Soft Potato:
+# cite it as its author asks (see echem-lab/CITATION.md).
+schema: 1
+chemistry:
+  E0: 0.21
+  n: 1
+  D_ox_cm2_s: 6.5e-06
+  D_red_cm2_s: 6.0e-06
+  c_ox_mM: 2.0
+  c_red_mM: 0.0
+  kinetics: butler_volmer
+  k0_cm_s: 0.003
+  alpha: 0.45
+  mechanism: EC
+  k_chem_s: 2.5
+  Ru_ohm: 120.0
+electrode:
+  geometry: planar
+  radius_um: 5.0
+  length_mm: 1.0
+  disc_radius_mm: 1.5
+waveform:
+  technique: CV
+  E_start: 0.6
+  E_vertex: -0.2
+  scan_rate_V_s: 0.05
+  n_cycles: 2
+  E_step: -0.5
+  duration_s: 2.0
+fit:
+- k0_cm_s
+- D_cm2_s
+- Cdl_uF
+max_iterations: 120
+read:
+  potential: 0
+  current: 2
+  time: 1
+  current_unit: µA
+  pattern: '*.txt'
+bounds:
+  k0_cm_s:
+  - 0.0001
+  - 0.1
+numerics:
+  rtol: 1.0e-10
+  mesh_refine: 2.0
+  engine: softpotato

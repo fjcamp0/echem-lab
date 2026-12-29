@@ -1,0 +1,18 @@
+digraph scheme {
+  graph [rankdir=TB, bgcolor=white, nodesep=0.6, ranksep=0.7, labelloc=b, fontname=Helvetica, fontsize=12, label="ECE"];
+  node [fontname=Helvetica, fontsize=11, margin="0.12,0.06"];
+  edge [fontname=Helvetica, fontsize=9];
+  s0 [label="A\nD = ? cm²/s\nbulk 1 mM\n⚠ missing: D", shape=box, style="rounded,dashed", color="#9A5B00", fontcolor="#9A5B00"];
+  s1 [label="B\nD = ? cm²/s\n⚠ missing: D", shape=box, style="rounded,dashed", color="#9A5B00", fontcolor="#9A5B00"];
+  s2 [label="C\nD = ? cm²/s\n⚠ missing: D", shape=box, style="rounded,dashed", color="#9A5B00", fontcolor="#9A5B00"];
+  s3 [label="D\nD = ? cm²/s\n⚠ missing: D", shape=box, style="rounded,dashed", color="#9A5B00", fontcolor="#9A5B00"];
+  s0 -> s1 [label="ET1 · +e⁻\nE⁰ = ? V\nNernstian\n⚠ missing: E⁰", style=dashed, color="#9A5B00", fontcolor="#9A5B00", dir=both];
+  s2 -> s3 [label="ET2 · +e⁻\nE⁰ = ? V\nNernstian\n⚠ missing: E⁰", style=dashed, color="#9A5B00", fontcolor="#9A5B00", dir=both];
+  s1 -> s2 [label="C1 · first order\nk = ? s⁻¹\n⚠ missing: k", style=dashed, color="#9A5B00", fontcolor="#9A5B00"];
+  {rank=same; s0;}
+  {rank=same; s1; s2;}
+  {rank=same; s3;}
+  top [style=invis, shape=point, width=0.01];
+  {rank=min; top;}
+  top -> s0 [style=invis];
+}

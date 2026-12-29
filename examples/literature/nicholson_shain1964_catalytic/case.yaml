@@ -1,0 +1,66 @@
+# echem-lab literature case: a fit.yaml plus a `case:` block. Load it in the app
+# (Simulate → Load literature case, or Session → Load), with echemlab.api.load_model, or
+# with echemlab.literature.read_case, which also reads the targets.
+#
+# Nicholson & Shain 1964, Case VII: O + ne ⇌ R, R + Z → O with Z in large excess, a
+# pseudo-first-order k_f (catalytic regeneration, EC′). Dimensionless theory: each row sets
+# k_f to a printed k_f/a (a = nFv/RT = 3.892 s⁻¹ at 0.1 V/s, n = 1).
+# - D_O = D_R = 1e-5 cm²/s (E_1/2 = E⁰), c = 1 mM, planar, LSV, 25 °C.
+# - Quick form EC′: R returns to O with k_chem_s = k_f.
+schema: 2
+chemistry:
+  mechanism: EC'
+  kinetics: nernst
+  E0: 0.0
+  n: 1
+  D_ox_cm2_s: 1.0e-05
+  D_red_cm2_s: 1.0e-05
+  c_ox_mM: 1.0
+  c_red_mM: 0.0
+  k_chem_s: 3.892175
+electrode: {geometry: planar, area_mm2: 1.0}
+waveform: {technique: LSV, E_start: 0.3, E_vertex: -0.3, scan_rate_V_s: 0.1}
+numerics: {rtol: 1.0e-08, mesh_refine: 1.0, engine: auto}
+fit: [k_chem_s]
+case:
+  key: nicholson_shain1964_catalytic
+  type: "EC′"
+  label: "Nicholson & Shain 1964, Case VII"
+  title: "EC′: catalytic regeneration, from peak to plateau (Nicholson & Shain 1964)"
+  caption: "As k_f/a grows the peak turns into an S-shaped plateau, i = nFAC√(Dk_f),
+    independent of scan rate."
+  citation: "Nicholson, R. S.; Shain, I. Theory of stationary electrode polarography.
+    Single scan and cyclic methods applied to reversible, irreversible, and kinetic
+    systems. Anal. Chem. 36 (1964) 706–723."
+  doi: 10.1021/ac60210a007
+  source: "Case VII: Table XII, p. 720 (E_p/2 against k_f/a); eq. 85, p. 720 (plateau
+    √πχ = √(k_f/a))"
+  short_citation: Nicholson, Shain, Anal. Chem. 36 (1964) 706–723
+  potentials: "E − E_1/2 = E − E⁰ (equal D), no reference electrode"
+  sample_mV: 0.5
+  # Table XII prints E_p/2 to 0.1 mV. Up to k_f/a = 0.6 the wave has a maximum (at 0.6 a
+  # shallow one: 0.782, then 0.777 in the table) and E_p/2 is read on it; from k_f/a = 1
+  # it only rises, and E_p/2 is read at half the plateau, "the potential at which exactly
+  # one half of the catalytic limiting current flows" (p. 720) (E_half_end_mV).
+  tolerance: {Ep_half_mV: 1.0, E_half_end_mV: 1.0, psi_end: 0.01}
+  # provenance of every constant (literature.case_tables: README, manual ch. 8)
+  parameters:
+    "D.*": "chosen: equal, so E_1/2 = E⁰ (dimensionless theory)"
+    "c.Ox": "chosen: 1 mM (dimensionless theory)"
+    "c.Red": "chosen: none in the bulk"
+    "ET1.E0": "chosen: potentials from E⁰"
+    "C1.k": "chosen: each row sets k_f to a printed k_f/a (Case VII)"
+  targets:
+  - {label: kf/a 0.04, set: {P.k_chem_s: 0.155687}, expect: {Ep_half_mV: 27.3}}
+  - {label: kf/a 0.1, set: {P.k_chem_s: 0.389217}, expect: {Ep_half_mV: 25.7}}
+  - {label: kf/a 0.2, set: {P.k_chem_s: 0.778435}, expect: {Ep_half_mV: 23.5}}
+  - {label: kf/a 0.4, set: {P.k_chem_s: 1.55687}, expect: {Ep_half_mV: 19.6}}
+  - {label: kf/a 0.6, set: {P.k_chem_s: 2.335305}, expect: {Ep_half_mV: 16.3}}
+  # eq. 85: plateau √πχ = √(k_f/a), 1 %
+  - {label: kf/a 1, set: {P.k_chem_s: 3.892175}, expect: {E_half_end_mV: 11.2,
+     psi_end: 1.0}}
+  - {label: kf/a 1.78, set: {P.k_chem_s: 6.928071}, expect: {E_half_end_mV: 6.7}}
+  - {label: kf/a 3.16, set: {P.k_chem_s: 12.299272}, expect: {E_half_end_mV: 3.8,
+     psi_end: 1.7776}, tol: {psi_end: 0.018}}
+  - {label: kf/a 10, set: {P.k_chem_s: 38.921746}, expect: {E_half_end_mV: 1.0,
+     psi_end: 3.1623}, tol: {psi_end: 0.032}}

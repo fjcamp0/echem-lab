@@ -1,0 +1,84 @@
+{
+ "layer": {
+  "values": {
+   "S.Gamma": "0x1.b7cdfd9d77059p-33",
+   "ET1.E0": "0x1.999999999999ap-4"
+  },
+  "errors": {
+   "S.Gamma": "0x1.f06d87cec6c82p-77",
+   "ET1.E0": "0x1.dcc9e7166926ep-49"
+  },
+  "rmse_A": "0x1.2a634c19adb82p-63",
+  "r2": "0x1.0000000000000p+0",
+  "n_evaluations": 18,
+  "n_points": 1601,
+  "success": true,
+  "message": "`gtol` termination condition is satisfied.",
+  "warnings": [],
+  "correlation": {
+   "S.Gamma": {
+    "S.Gamma": "0x1.0000000000000p+0",
+    "ET1.E0": "0x1.963f55ab78b4ep-14"
+   },
+   "ET1.E0": {
+    "S.Gamma": "0x1.963f55ab78cb6p-14",
+    "ET1.E0": "0x1.0000000000000p+0"
+   }
+  },
+  "simulated_current": "903a6ecb92bbf91bec949134b0db25190b09bcecdbce8a3cb57d4334e6ae53fb",
+  "sweeps": [
+   {
+    "cdl_uF": "0x1.000000000056cp+1",
+    "cdl_err_uF": "0x1.1cd4f3d5d3f5dp-45",
+    "rmse_A": "0x1.2a634c19adb82p-63",
+    "r2": "0x1.0000000000000p+0",
+    "n_points": 1601,
+    "simulated_A": "903a6ecb92bbf91bec949134b0db25190b09bcecdbce8a3cb57d4334e6ae53fb",
+    "measured_A": "6e09b2bf11f371ab1d2696e9dc9b21172d691114dc634283dab1a2ef4d9fa8d7",
+    "background_A": "207abeb2cb06ae6ca9dbf18246336a9e6bf434623f20a1fd559ba66ca27513db",
+    "background_coef": {
+     "B0_A": "0x1.240eca6a943dfp-25",
+     "B1_A": "0x1.12e0be826d69ap-26"
+    },
+    "potential": "b3800d2f9e6f1cdf4e373d5f971af800ee7802181ef34287e28c54ce47a9a94f",
+    "fitted": "1766c30e60ad3d3f31ef0a38267690d0e61a71c630a65b421d62e58acddd8eab",
+    "segment": "c8b58c4848b57bd7a0a457fff11892a9b88dbd7891f73db0c341fd7443c2f2f5",
+    "scan_rate_V_s": "0x1.999999999999ap-4",
+    "cpe_Q_uF": null,
+    "cpe_Q_err_uF": null
+   }
+  ]
+ },
+ "solution": {
+  "values": {},
+  "errors": {},
+  "rmse_A": "0x1.39de41177e7ebp-74",
+  "r2": "0x1.0000000000000p+0",
+  "n_evaluations": 1,
+  "n_points": 1801,
+  "success": true,
+  "message": "only C_dl fitted (linear)",
+  "warnings": [],
+  "correlation": null,
+  "simulated_current": "490260592bc7fbb752d602eaddf7d1409d5fde2cfcb83c40c0208b6a02d20d75",
+  "sweeps": [
+   {
+    "cdl_uF": "0x1.ffffffffffffep+0",
+    "cdl_err_uF": "0x1.1a499ca9cff99p-56",
+    "rmse_A": "0x1.39de41177e7ebp-74",
+    "r2": "0x1.0000000000000p+0",
+    "n_points": 1801,
+    "simulated_A": "490260592bc7fbb752d602eaddf7d1409d5fde2cfcb83c40c0208b6a02d20d75",
+    "measured_A": "f51c1dbb87ace6e68629c7786424a197ec4e170f6804aa64bab4f20345c7fb94",
+    "background_A": null,
+    "background_coef": {},
+    "potential": "6f86ab3c989f19cda383c7dce53d7909080bac41937fbc459f5b3bfe0ce17560",
+    "fitted": "bd24f03e1b6cb483ac6418d18d052c60b4787c76dd66109a2fb3502cd6370068",
+    "segment": "ce40f731d5b7f28bc5e34aa41a5af451f802d2b2e93dd2a5b1e9d585d0ae2a75",
+    "scan_rate_V_s": "0x1.999999999999ap-4",
+    "cpe_Q_uF": null,
+    "cpe_Q_err_uF": null
+   }
+  ]
+ }
+}

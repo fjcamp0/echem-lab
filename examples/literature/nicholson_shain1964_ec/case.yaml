@@ -1,0 +1,71 @@
+# echem-lab literature case: a fit.yaml plus a `case:` block. Load it in the app
+# (Simulate → Load literature case, or Session → Load), with echemlab.api.load_model, or
+# with echemlab.literature.read_case, which also reads the targets.
+#
+# Nicholson & Shain 1964, Case VI: O + ne ⇌ R (reversible), R → Z (first order,
+# irreversible). Dimensionless theory: the values are chosen, not measured, and each row
+# sets k_f to reach a printed k_f/a (a = nFv/RT = 3.892 s⁻¹ at 0.1 V/s, n = 1) or k_fτ
+# (τ = (E_1/2 − E_λ)/v = 2 s here).
+# - D_O = D_R = 1e-5 cm²/s, so E_1/2 = E⁰ (eq. 24) and Table X's axis (E − E_1/2)n is
+#   E − E⁰; c = 1 mM; planar semi-infinite diffusion, 25 °C.
+# - Quick form EC: R decays to an inactive product with k_chem_s = k_f.
+schema: 2
+chemistry:
+  mechanism: EC
+  kinetics: nernst
+  E0: 0.0
+  n: 1
+  D_ox_cm2_s: 1.0e-05
+  D_red_cm2_s: 1.0e-05
+  c_ox_mM: 1.0
+  c_red_mM: 0.0
+  k_chem_s: 3.892175
+electrode: {geometry: planar, area_mm2: 1.0}
+waveform: {technique: CV, E_start: 0.3, E_vertex: -0.2, scan_rate_V_s: 0.1}
+numerics: {rtol: 1.0e-08, mesh_refine: 1.0, engine: auto}
+fit: [k_chem_s]
+case:
+  key: nicholson_shain1964_ec
+  type: "EC"
+  label: "Nicholson & Shain 1964, Case VI"
+  title: "EC: a follow-up reaction shifts the peak and eats the reverse wave
+    (Nicholson & Shain 1964)"
+  caption: "The diagnostic every course teaches: E_p moves anodically and i_pa/i_pc
+    falls as k_f grows against the scan rate."
+  citation: "Nicholson, R. S.; Shain, I. Theory of stationary electrode polarography.
+    Single scan and cyclic methods applied to reversible, irreversible, and kinetic
+    systems. Anal. Chem. 36 (1964) 706–723."
+  doi: 10.1021/ac60210a007
+  source: "Case VI: Table X, p. 719 (E_p against k_f/a); Table XI, p. 719 (i_a/i_c
+    against k_fτ); eq. 83, p. 718"
+  short_citation: Nicholson, Shain, Anal. Chem. 36 (1964) 706–723
+  potentials: "E − E_1/2 = E − E⁰ (equal D), no reference electrode"
+  sample_mV: 0.5
+  # Table X prints E_p to 0.1 mV. Table XI measures i_a from the extended cathodic curve;
+  # here i_a/i_c is Nicholson's 1966 algebraic ratio (ratio, series.peaks), validated for
+  # k_fτ 0.05–1.25 and good to 1 % (2 % past k_fτ = 1) when the switch is > 60/n mV past
+  # the peak (Nicholson 1966, Anal. Chem. 38, 1406): rows in that range only, 0.02.
+  tolerance: {Ep_mV: 1.0, ratio: 0.02}
+  # provenance of every constant (literature.case_tables: README, manual ch. 8)
+  parameters:
+    "D.*": "chosen: equal, so E_1/2 = E⁰ (eq. 24; dimensionless theory)"
+    "c.Ox": "chosen: 1 mM (dimensionless theory)"
+    "c.*": "chosen: none in the bulk"
+    "ET1.E0": "chosen: potentials from E⁰"
+    "C1.k": "chosen: each row sets k_f to a printed k_f/a or k_fτ (Case VI)"
+  targets:
+  # Table X: k_f/a → (E_p − E_1/2)n
+  - {label: kf/a 0.05, set: {P.k_chem_s: 0.194609}, expect: {Ep_mV: -27.7}}
+  - {label: kf/a 0.2, set: {P.k_chem_s: 0.778435}, expect: {Ep_mV: -25.2}}
+  - {label: kf/a 0.5, set: {P.k_chem_s: 1.946087}, expect: {Ep_mV: -21.1}}
+  - {label: kf/a 1, set: {P.k_chem_s: 3.892175}, expect: {Ep_mV: -16.4}}
+  - {label: kf/a 1.6, set: {P.k_chem_s: 6.227479}, expect: {Ep_mV: -11.8}}
+  - {label: kf/a 4, set: {P.k_chem_s: 15.568698}, expect: {Ep_mV: -1.5}}
+  - {label: kf/a 10, set: {P.k_chem_s: 38.921746}, expect: {Ep_mV: 9.8}}
+  # Table XI: k_fτ → i_a/i_c, τ = 2 s (k_f = k_fτ/2)
+  - {label: kf tau 0.066, set: {P.k_chem_s: 0.033}, expect: {ratio: 0.937}}
+  - {label: kf tau 0.195, set: {P.k_chem_s: 0.0975}, expect: {ratio: 0.828}}
+  - {label: kf tau 0.35, set: {P.k_chem_s: 0.175}, expect: {ratio: 0.727}}
+  - {label: kf tau 0.525, set: {P.k_chem_s: 0.2625}, expect: {ratio: 0.641}}
+  - {label: kf tau 0.778, set: {P.k_chem_s: 0.389}, expect: {ratio: 0.551}}
+  - {label: kf tau 1.05, set: {P.k_chem_s: 0.525}, expect: {ratio: 0.486}}

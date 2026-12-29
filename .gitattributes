@@ -1,0 +1,13 @@
+# Launchers break with the wrong line endings: bash rejects CRLF, cmd.exe misreads LF.
+*.sh      text eol=lf
+*.command text eol=lf
+*.bat     text eol=crlf
+# Example data are hashed into manifests and sessions: LF on every OS and at every commit,
+# so a Windows checkout hashes them as a Mac does (CRLF under the root's text=auto gave
+# another SHA-256; Windows check 2026-12-20). Binaries (png) keep git's own detection.
+examples/**/*.txt text eol=lf
+examples/**/*.csv text eol=lf
+examples/**/*.yaml text eol=lf
+examples/**/*.md text eol=lf
+examples/**/*.py text eol=lf
+examples/**/*.svg text eol=lf

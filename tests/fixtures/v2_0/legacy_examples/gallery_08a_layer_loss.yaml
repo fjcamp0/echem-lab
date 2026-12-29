@@ -1,0 +1,81 @@
+# Surface model gallery (examples/surface_model_gallery): Layer losing S1 (k_des = 0.01 s⁻¹).
+# The gallery's values, not fitted to any data: start values to edit.
+# echem-lab fit configuration. Apply it to a folder with:
+#   cd echem-lab && uv run python fit_folder.py --data-dir <folder> --config <this file>
+# Units: V, cm²/s, mM, cm/s, s⁻¹, mol/cm², M⁻¹ s⁻¹, Ω, mm². Simulated by
+# echemlab.mixed on echem-lab's native solver (not Soft Potato). Cite the
+# papers in mixed.MIXED_CITATIONS:
+#   laviron1979, roullier_laviron1983, wopschall1967, britz2005;
+# and echem-lab itself (see echem-lab/CITATION.md).
+schema: 2
+mixed:
+  solution:
+    name: released P (electro-inactive in the window)
+    species:
+    - name: P
+      D_cm2_s: 1.0e-05
+      c_mM: 0.0
+    - name: Q
+      D_cm2_s: 1.0e-05
+      c_mM: 0.0
+    transfers:
+    - ox: P
+      red: Q
+      E0: -0.8
+      n: 1
+      k0_cm_s: null
+      alpha: 0.5
+      protons: 0
+    chemistry: []
+    pH: null
+    pH_ref: 0.0
+    notes: ''
+  surface:
+    couples:
+    - E0: 0.2
+      n: 1
+      ks_s: .inf
+      alpha: 0.5
+    Gamma_mol_cm2: 1.0e-10
+    beta: 0.0
+    gamma: 0.0
+    lam: 0.0
+    mu: 0.0
+    sigma_E0_V: 0.0
+    tau_film_s: null
+    T_K: 298.15
+  exchanges:
+  - state: 1
+    species: P
+    k_ads_M_s: 0.0
+    k_des_s: 0.01
+  Gamma_max_mol_cm2: null
+  Ru_ohm: 0.0
+electrode:
+  geometry: planar
+  area_mm2: 7.07
+  radius_um: 5.0
+  length_mm: 1.0
+waveform:
+  technique: CV
+  E_start: -0.2
+  E_vertex: 0.6
+  scan_rate_V_s: 0.1
+  n_cycles: 1
+  E_step: -0.5
+  duration_s: 2.0
+fit:
+- ads.S.Gamma
+- ads.ET1.E0
+- X1.k_des
+max_iterations: 80
+read:
+  potential: 0
+  current: 1
+  time: null
+  current_unit: µA
+  pattern: '*.txt'
+numerics:
+  rtol: 1.0e-08
+  mesh_refine: 1.0
+  engine: native

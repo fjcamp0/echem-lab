@@ -1,0 +1,130 @@
+# echem-lab literature case: a fit.yaml plus a `case:` block. Load it
+# in the app (Simulate → Load literature case, or Session → Load), with
+# echemlab.api.load_model, or with echemlab.literature.read_case, which also reads the
+# targets.
+#
+# p-Benzoquinone/hydroquinone, 2e⁻/2H⁺, protonations at equilibrium (Laviron 1983 Part
+# VIII; constants of Laviron 1984). Laviron's nine-member square scheme (1984 Fig. 1,
+# p. 214) less its two cations QH⁺ and QH₂²⁺: pKa3 = −7 and pKa1 < −10 (1984 p. 216) put
+# them below 10⁻⁷ of their family at pH ≥ 0, Laviron neglects their terms for pH 0–7
+# (p. 216), and both pKa lie outside the −2…16 that water can show
+# (echem-lab's chemical-sense check would warn). What is left is seven species, four
+# couples and four protonations: Q/Q•⁻ (E3), Q•⁻/Q²⁻ (E6),
+# QH•/QH⁻ (E5), QH₂•⁺/QH₂ (E4); Q•⁻/QH• (pKa4), Q²⁻/QH⁻ (pKa6), QH•/QH₂•⁺ (pKa2),
+# QH⁻/QH₂ (pKa5). Names: Q_rad = Q•⁻, Q2m = Q²⁻, QH = QH•, QHm = QH⁻, QH2_rad = QH₂•⁺.
+# Values (potentials vs NHE, as the paper's, p. 216):
+# - pKa4 = 4.1, pKa5 = 9.85, pKa6 = 11.4 (Laviron 1984 p. 216, refs 8-10); pKa2 = −1 (p. 216:
+#   "we will use here the values −1 for pKa2 and −7 for pKa3"; duroquinone's −1.1).
+# - ET3.E0 = E5° = 0.459 V (p. 218, from eqn. 15 at pH = pKa5).
+# - ET1.E0 = E3°, ET2.E0 = E6°, ET4.E0 = E4°: INFERRED from the cycles (Laviron 1983 eqs.
+#   18-21, p. 18), with E2° = 0.756 V (p. 218, from eqn. 17 at pH = pKa3; the page prints
+#   "pKa3 = −1", a misprint for the −7 it adopts on p. 216: only −7 gives 0.756) and:
+#   E3° = E2° − 59.16 mV·(pKa4 − pKa3) = 0.0993 V (the paper's own E3° is 0.099 V, p. 216);
+#   E6° = E5° − 59.16 mV·(pKa6 − pKa4); E4° = E5° + 59.16 mV·(pKa5 − pKa2). Written to
+#   0.1 nV so that the two squares close (mechanism.CYCLE_TOL_V).
+# - Every couple Nernstian (Laviron's targets here are equilibrium potentials; his k_h
+#   values are not used); protonations fast (lumped equilibria, his hypothesis); their
+#   k = 1e10 M⁻¹ s⁻¹ is CHOSEN and plays no part while they are fast.
+# - D = 1e-5 cm²/s for every species, CHOSEN (Laviron assumes equal D, p. 16 of Part VIII);
+#   planar, 1 mm², CV from +1.0 to −0.3 V at 0.1 V/s, all CHOSEN.
+schema: 2
+network:
+  rate_convention: IUPAC
+  name: p-Benzoquinone/hydroquinone (Laviron 1984)
+  notes: 'Laviron 1983-84 nine-member square scheme less QH⁺ and QH₂²⁺ (pKa −7, < −10):
+    every protonation at equilibrium, every couple Nernstian. E⁰ vs NHE; pKa4 4.1, pKa5
+    9.85, pKa6 11.4, pKa2 −1, E5° 0.459 V (Laviron 1984 pp. 216-218); E3°, E6°, E4°
+    inferred from the cycles with E2° = 0.756 V and pKa3 = −7.'
+  reference: SHE
+  pH: 7.0
+  pH_ref: 0.0
+  species:
+  - {name: Q, phase: sol, D_cm2_s: 1.0e-05, amount: 1.0}
+  - {name: Q_rad, phase: sol, D_cm2_s: 1.0e-05, amount: 0.0}
+  - {name: Q2m, phase: sol, D_cm2_s: 1.0e-05, amount: 0.0}
+  - {name: QH, phase: sol, D_cm2_s: 1.0e-05, amount: 0.0}
+  - {name: QHm, phase: sol, D_cm2_s: 1.0e-05, amount: 0.0}
+  - {name: QH2_rad, phase: sol, D_cm2_s: 1.0e-05, amount: 0.0}
+  - {name: QH2, phase: sol, D_cm2_s: 1.0e-05, amount: 0.0}
+  reactions:
+  - {label: ET1, lhs: {Q: 1}, rhs: {Q_rad: 1}, electrons: 1, protons: 0, law: bv,
+     params: {E0: ET1.E0}}
+  - {label: ET2, lhs: {Q_rad: 1}, rhs: {Q2m: 1}, electrons: 1, protons: 0, law: bv,
+     params: {E0: ET2.E0}}
+  - {label: ET3, lhs: {QH: 1}, rhs: {QHm: 1}, electrons: 1, protons: 0, law: bv,
+     params: {E0: ET3.E0}}
+  - {label: ET4, lhs: {QH2_rad: 1}, rhs: {QH2: 1}, electrons: 1, protons: 0, law: bv,
+     params: {E0: ET4.E0}}
+  - {label: C1, lhs: {Q_rad: 1}, rhs: {QH: 1}, electrons: 0, protons: 1,
+     law: mass_action, params: {kf: C1.k, pKa: C1.pKa}, fast: true}
+  - {label: C2, lhs: {Q2m: 1}, rhs: {QHm: 1}, electrons: 0, protons: 1,
+     law: mass_action, params: {kf: C2.k, pKa: C2.pKa}, fast: true}
+  - {label: C3, lhs: {QH: 1}, rhs: {QH2_rad: 1}, electrons: 0, protons: 1,
+     law: mass_action, params: {kf: C3.k, pKa: C3.pKa}, fast: true}
+  - {label: C4, lhs: {QHm: 1}, rhs: {QH2: 1}, electrons: 0, protons: 1,
+     law: mass_action, params: {kf: C4.k, pKa: C4.pKa}, fast: true}
+  values: {ET1.E0: 0.0993312185, ET2.E0: 0.0271367473, ET3.E0: 0.459,
+    ET4.E0: 1.1008789441, C1.k: 1.0e+10, C1.pKa: 4.1, C2.k: 1.0e+10, C2.pKa: 11.4,
+    C3.k: 1.0e+10, C3.pKa: -1.0, C4.k: 1.0e+10, C4.pKa: 9.85}
+electrode: {geometry: planar, area_mm2: 1.0}
+waveform: {technique: CV, E_start: 1.0, E_vertex: -0.3, scan_rate_V_s: 0.1}
+numerics: {rtol: 1.0e-08, mesh_refine: 1.0, engine: auto}
+fit: [ET1.E0]
+case:
+  key: laviron1984_quinone
+  type: "2e⁻/2H⁺ square"
+  label: "Laviron 1983–84, quinone"
+  title: "Quinone 2e⁻/2H⁺: apparent E⁰′ against pH (Laviron 1983-84)"
+  caption: "p-Benzoquinone/hydroquinone with every proton at equilibrium: the CV's
+    midpoint follows −59, then −29.6, then 0 mV per pH as QH₂ and QH⁻ lose their protons."
+  citation: "Laviron, E. Electrochemical reactions with protonations at equilibrium. Part
+    VIII. The 2e, 2H⁺ reaction (nine-member square scheme) for a surface or for a
+    heterogeneous reaction in the absence of disproportionation and dimerization
+    reactions. J. Electroanal. Chem. 146 (1983) 15–36. Constants: Laviron, E. Part X. The
+    kinetics of the p-benzoquinone/hydroquinone couple on a platinum electrode. J.
+    Electroanal. Chem. 164 (1984) 213–227."
+  doi: 10.1016/S0022-0728(83)80110-7; 10.1016/S0022-0728(84)80207-7
+  source: "Closed form: E° = 0.5(E_r1 + E_r2), Laviron 1984 eq. 11, p. 215 (and p. 217);
+    E_r1 = E2° + (RT/F) ln(f24/f13), E_r2 = E5° + (RT/F) ln(f56/f24), eqs. 18-19, p. 218,
+    with f13, f24, f56 of eqs. 3-5, p. 214 (Laviron 1983 eqs. 81-82, p. 30); K1 dropped
+    (pKa1 < −10, p. 216). Constants pp. 216-218. Data row: E° = 0.700 V at pH 0, slope
+    −0.0592 V, Laviron 1984 p. 217 (ref. 17)."
+  short_citation: Laviron, J. Electroanal. Chem. 146 (1983) 15–36; Laviron, J. Electroanal. Chem. 164 (1984) 213–227
+  potentials: "vs NHE, as Laviron 1984 (p. 216); declared as SHE"
+  sample_mV: 0.5
+  # the midpoint of a reversible CV is E° (equal D) to well below 1 mV
+  tolerance: {E_mid_mV: 1.0}
+  # provenance of every constant (literature.case_tables: README, manual ch. 8)
+  parameters:
+    "D.*": "chosen: equal, as the theory takes them (1983 p. 16)"
+    "c.Q": "chosen: 1 mM"
+    "c.*": "chosen: none in the bulk"
+    "pH": "chosen: the file's pH; each row sets its own"
+    "ET1.E0": "inferred: E3° = E2° − 59.16 mV·(pKa4 − pKa3), 1983 eq. 19, with E2° = 0.756 V (1984 p. 218); printed 0.099 V (p. 216)"
+    "ET2.E0": "inferred: E6° = E5° − 59.16 mV·(pKa6 − pKa4), 1983 eq. 21"
+    "ET3.E0": "printed: E5° = 0.459 V vs NHE, 1984 p. 218"
+    "ET4.E0": "inferred: E4° = E5° + 59.16 mV·(pKa5 − pKa2), 1983 eq. 20"
+    "C*.k": "chosen: plays no part while the step is fast (at equilibrium)"
+    "C1.pKa": "printed: pKa4 = 4.1, 1984 p. 216"
+    "C2.pKa": "printed: pKa6 = 11.4, 1984 p. 216"
+    "C3.pKa": "printed: pKa2 = −1 adopted, 1984 p. 216"
+    "C4.pKa": "printed: pKa5 = 9.85, 1984 p. 216"
+  targets:
+  - {label: pH 0, set: {pH: 0.0}, expect: {E_mid_mV: 691.80}}
+  - {label: pH 3, set: {pH: 3.0}, expect: {E_mid_mV: 514.32}}
+  - {label: pH 7, set: {pH: 7.0}, expect: {E_mid_mV: 277.70}}
+  - {label: pH 10.3, set: {pH: 10.3}, expect: {E_mid_mV: 100.40}}
+  - {label: pH 10.95, set: {pH: 10.95}, expect: {E_mid_mV: 81.18}}
+  - {label: pH 13, set: {pH: 13.0}, expect: {E_mid_mV: 63.55}}
+  - {label: pH 14, set: {pH: 14.0}, expect: {E_mid_mV: 63.27}}
+  # Laviron's measured line, not his closed form: his constants give 691.8 mV at pH 0, 8 mV
+  # below it ("good agreement", p. 217); 10 mV is that difference, not our accuracy
+  - {label: measured pH 0, set: {pH: 0.0}, expect: {E_mid_mV: 700.0}, tol: {E_mid_mV: 10.0}}
+  # −59.16 mV/pH below pKa5; −29.58 midway between pKa5 and pKa6 (rows symmetric about
+  # 10.625, where the closed form's slope is exactly half); → 0 above pKa6 (−0.29 between
+  # pH 13 and 14 in the closed form)
+  slopes:
+  - {observable: E_mid_mV, from: pH 0, to: pH 7, key: pH, per_unit: -59.16, tol: 0.3}
+  - {observable: E_mid_mV, from: pH 10.3, to: pH 10.95, key: pH, per_unit: -29.58,
+     tol: 1.0}
+  - {observable: E_mid_mV, from: pH 13, to: pH 14, key: pH, per_unit: -0.29, tol: 0.5}

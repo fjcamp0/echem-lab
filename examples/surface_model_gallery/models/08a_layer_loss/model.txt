@@ -1,0 +1,17 @@
+# Layer losing S1 (k_des = 0.01 s⁻¹)
+S0(ads) = P(ads) + e
+P(sol) + e = Q(sol)
+P(ads) = P(sol)
+#
+# The variables list:
+#   D (D[P]) = 1e-05 cm²/s
+#   c bulk (c[P]) = 0 mM
+#   D (D[Q]) = 1e-05 cm²/s
+#   c bulk (c[Q]) = 0 mM
+#   kinetics (ET[P/Q].kinetics): Nernstian
+#   E⁰ (ET[P/Q].E0) = -0.8 V
+#   Γ_T at the start (S.Gamma) = 1e-10 mol/cm²
+#   E⁰′ (SC[P/S0].E0) = 0.2 V
+#   kinetics (SC[P/S0].kinetics): Nernstian
+#   k_ads (X[P/P].k_ads) = 0 M⁻¹ s⁻¹
+#   k_des (X[P/P].k_des) = 0.01 s⁻¹

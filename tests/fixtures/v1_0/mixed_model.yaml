@@ -1,0 +1,47 @@
+# echem-lab mixed surface–solution model. Load it in the app's mixed-model form.
+# Units: D cm²/s, c mM, E0 V, k0 cm/s, ks_s s⁻¹, Γ mol/cm², k_ads M⁻¹ s⁻¹,
+# k_des s⁻¹, Ru Ω. ks_s .inf = reversible couple.
+schema: 1
+mixed:
+  solution:
+    name: Med
+    species:
+    - name: Tp
+      D_cm2_s: 1.0e-05
+      c_mM: 0.0
+    - name: Td
+      D_cm2_s: 1.0e-05
+      c_mM: 0.0
+    transfers:
+    - ox: Td
+      red: Tp
+      E0: 0.5
+      n: 1
+      k0_cm_s: null
+      alpha: 0.5
+      protons: 0
+    chemistry: []
+    pH: null
+    pH_ref: 0.0
+    notes: ''
+  surface:
+    couples:
+    - E0: 0.35
+      n: 1
+      ks_s: .inf
+      alpha: 0.5
+    Gamma_mol_cm2: 1.0e-10
+    beta: 0.0
+    gamma: 0.0
+    lam: 0.0
+    mu: 0.0
+    sigma_E0_V: 0.0
+    tau_film_s: null
+    T_K: 298.15
+  exchanges:
+  - state: 1
+    species: Tp
+    k_ads_M_s: 0.0
+    k_des_s: 5.0
+  Gamma_max_mol_cm2: null
+  Ru_ohm: 30.0

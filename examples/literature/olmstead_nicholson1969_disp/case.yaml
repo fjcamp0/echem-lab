@@ -1,0 +1,84 @@
+# echem-lab literature case: a fit.yaml plus a `case:` block. Load it in the app
+# (Simulate → Load literature case, or Session → Load), with echemlab.api.load_model, or
+# with echemlab.literature.read_case, which also reads the targets.
+#
+# The DISP scheme (Bard, Faulkner & White 2022 §13.3.7, eqs. 13.3.38, 13.3.39, 13.3.41):
+# A + e⁻ ⇌ B, B ⇌ C (k, k_b), B + C → A + D (k_d), here in its DISP2 regime: B ⇌ C stays
+# at equilibrium and B + C limits (Bard p. 581). Then −d[B]/dt = 2 k_d K [B]², which is
+# Olmstead & Nicholson's 2R → O + Z with k₂ = 2 k_d K by loss of B. Dimensionless theory;
+# the values are chosen to put each row at a printed ψ = k₂C*/a, a = Fv/RT (eq. 7):
+# - K = k/k_b = 1e-3, k_b = 1e7 s⁻¹ (≫ k_d[B] ≈ 500 s⁻¹: the equilibrium holds);
+#   k_d = 5e5 M⁻¹ s⁻¹, so k₂ = 2 k_d K = 1000 M⁻¹ s⁻¹ and ψ = RT/(Fv) at C* = 1 mM.
+# - k₂ by loss of B: the paper does not define it; its Table III is reproduced to 0.2 mV
+#   and 0.2 % with that reading and missed by up to 7 mV with the rate of reaction (README).
+# - D = 1e-5 cm²/s for every species; E⁰ = 0; planar, LSV.
+schema: 2
+network:
+  rate_convention: IUPAC
+  name: DISP2 (Olmstead & Nicholson 1969)
+  notes: 'DISP2 regime of the DISP scheme: B ⇌ C at equilibrium (K = 1e-3, k_b = 1e7
+    s⁻¹ ≫ k_d[B]), B + C → A + D limits; k_d K = 500 M⁻¹ s⁻¹ = k₂/2, k₂ = 1000 by
+    loss of B. ψ = RT/(Fv) at 1 mM.'
+  pH: null
+  pH_ref: 0.0
+  species:
+  - {name: A, phase: sol, D_cm2_s: 1.0e-05, amount: 1.0}
+  - {name: B, phase: sol, D_cm2_s: 1.0e-05, amount: 0.0}
+  - {name: C, phase: sol, D_cm2_s: 1.0e-05, amount: 0.0}
+  - {name: D, phase: sol, D_cm2_s: 1.0e-05, amount: 0.0}
+  reactions:
+  - {label: ET1, lhs: {A: 1}, rhs: {B: 1}, electrons: 1, protons: 0, law: bv,
+     params: {E0: ET1.E0}}
+  - {label: C1, lhs: {B: 1}, rhs: {C: 1}, electrons: 0, protons: 0, law: mass_action,
+     params: {kf: C1.k, kb: C1.kb}}
+  - {label: C2, lhs: {B: 1, C: 1}, rhs: {A: 1, D: 1}, electrons: 0, protons: 0,
+     law: mass_action, params: {kf: C2.k}}
+  values: {ET1.E0: 0.0, C1.k: 10000.0, C1.kb: 10000000.0, C2.k: 500000.0}
+electrode: {geometry: planar, area_mm2: 1.0}
+waveform: {technique: LSV, E_start: 0.3, E_vertex: -0.35, scan_rate_V_s: 0.0256926}
+numerics: {rtol: 1.0e-08, mesh_refine: 1.0, engine: auto}
+fit: [C2.k]
+case:
+  key: olmstead_nicholson1969_disp
+  type: "DISP"
+  label: "Olmstead & Nicholson 1969"
+  title: "DISP: disproportionation after electron transfer (Olmstead & Nicholson 1969)"
+  caption: "B gives its electron to C in solution: the wave grows towards two electrons
+    and its peak moves with the second-order rate."
+  citation: "Olmstead, M. L.; Nicholson, R. S. Cyclic voltammetry theory for the
+    disproportionation reaction and spherical diffusion. Anal. Chem. 41 (1969) 862–864.
+    Scheme: Bard, A. J.; Faulkner, L. R.; White, H. S. Electrochemical Methods, 3rd ed.
+    (Wiley, 2022) §13.3.7."
+  doi: 10.1021/ac60275a004
+  source: "Olmstead & Nicholson 1969 Table III, p. 864, ρ = 0 column (√πχ_p and
+    n(E⁰ − E_p)); eqs. 2-3 and 7, p. 862. Bard 2022 eqs. 13.3.38-13.3.41, p. 576;
+    DISP1/DISP2, p. 581"
+  short_citation: Olmstead, Nicholson, Anal. Chem. 41 (1969) 862–864
+  potentials: "E − E⁰′ (dimensionless theory), no reference electrode"
+  sample_mV: 0.5
+  # Table III prints √πχ_p to 3 digits and n(E⁰ − E_p) to 0.1 mV
+  tolerance: {psi_p: 0.004, E0_minus_Ep_n_mV: 1.0}
+  # provenance of every constant (literature.case_tables: README, manual ch. 8)
+  parameters:
+    "D.*": "chosen: equal (dimensionless theory)"
+    "c.A": "chosen: 1 mM"
+    "c.*": "chosen: none in the bulk"
+    "ET1.E0": "chosen: potentials from E⁰"
+    "C1.k": "chosen: K = k/k_b = 1e-3, the DISP2 regime"
+    "C1.kb": "chosen: 1e7 s⁻¹ ≫ k_d[B], so B ⇌ C holds at equilibrium"
+    "C2.k": "chosen: k_d, so k₂ = 2k_dK = 1000 M⁻¹ s⁻¹ by loss of B; the scan rate sets each printed ψ"
+  targets:
+  - {label: psi 0.005, set: {W.scan_rate: 5.13852}, expect: {psi_p: 0.447,
+     E0_minus_Ep_n_mV: 28.6}}
+  - {label: psi 0.1, set: {W.scan_rate: 0.256926}, expect: {psi_p: 0.461,
+     E0_minus_Ep_n_mV: 30.6}}
+  - {label: psi 0.325, set: {W.scan_rate: 0.0790542}, expect: {psi_p: 0.491,
+     E0_minus_Ep_n_mV: 34.2}}
+  - {label: psi 1, set: {W.scan_rate: 0.0256926}, expect: {psi_p: 0.560,
+     E0_minus_Ep_n_mV: 37.6}}
+  - {label: psi 2.7, set: {W.scan_rate: 0.00951578}, expect: {psi_p: 0.650,
+     E0_minus_Ep_n_mV: 34.2}}
+  - {label: psi 6, set: {W.scan_rate: 0.00428210}, expect: {psi_p: 0.724,
+     E0_minus_Ep_n_mV: 27.9}}
+  - {label: psi 24, set: {W.scan_rate: 0.00107053}, expect: {psi_p: 0.832,
+     E0_minus_Ep_n_mV: 14.8}}

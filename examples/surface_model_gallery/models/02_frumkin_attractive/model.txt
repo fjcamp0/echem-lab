@@ -1,0 +1,9 @@
+# Attractive Frumkin (νGθ_T = 1.5)
+S0(ads) = S1(ads) + e
+#
+# The variables list:
+#   Γ_T (S.Gamma) = 1e-10 mol/cm²
+#   E⁰′ (SC[S1/S0].E0) = 0.2 V
+#   kinetics (SC[S1/S0].kinetics): Nernstian
+# Set in the Surface layer form (Tables), not in the text:
+#   Frumkin interactions β·θ_T = λ·θ_T = 0.75 (νGθ_T = 1.5)

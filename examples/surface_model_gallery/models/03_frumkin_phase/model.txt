@@ -1,0 +1,11 @@
+# Frumkin phase transition (νGθ_T = 7)
+S0(ads) = S1(ads) + e
+#
+# The variables list:
+#   Γ_T (S.Gamma) = 1e-10 mol/cm²
+#   E⁰′ (SC[S1/S0].E0) = 0.2 V
+#   kinetics (SC[S1/S0].kinetics): Butler–Volmer
+#   k_s (SC[S1/S0].ks) = 1000 s⁻¹
+#   α (SC[S1/S0].alpha) = 0.5
+# Set in the Surface layer form (Tables), not in the text:
+#   Frumkin interactions β·θ_T = λ·θ_T = 3.5 (νGθ_T = 7)

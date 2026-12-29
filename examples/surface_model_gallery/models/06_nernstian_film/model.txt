@@ -1,0 +1,8 @@
+# Nernstian finite film (τ = 1 s)
+S0(film) = S1(film) + e
+#
+# The variables list:
+#   Γ_T (S.Gamma) = 1e-10 mol/cm²
+#   τ = d²/D_ct (S.tau_film) = 1 s
+#   E⁰′ (SC[S1/S0].E0) = 0.2 V
+#   kinetics (SC[S1/S0].kinetics): Nernstian

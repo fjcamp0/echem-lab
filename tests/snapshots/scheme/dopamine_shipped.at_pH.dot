@@ -1,0 +1,18 @@
+digraph scheme {
+  graph [rankdir=TB, bgcolor=white, nodesep=0.6, ranksep=0.7, labelloc=b, fontname=Helvetica, fontsize=12, label="Dopamine (2e⁻/2H⁺, cyclization) · at pH 7"];
+  node [fontname=Helvetica, fontsize=11, margin="0.12,0.06"];
+  edge [fontname=Helvetica, fontsize=9];
+  s0 [label="DA\nD = 5.4e-06 cm²/s\nbulk 1 mM", shape=box, style="rounded,solid", color="#2E2E2E", fontcolor="#2E2E2E"];
+  s1 [label="DAQ\nD = 5.4e-06 cm²/s", shape=box, style="rounded,solid", color="#2E2E2E", fontcolor="#2E2E2E"];
+  s2 [label="LDAC\nD = 5.4e-06 cm²/s", shape=box, style="rounded,solid", color="#2E2E2E", fontcolor="#2E2E2E"];
+  s3 [label="DAC\nD = 5.4e-06 cm²/s", shape=box, style="rounded,solid", color="#2E2E2E", fontcolor="#2E2E2E"];
+  s1 -> s0 [label="ET1 · +2 e⁻ (+2 H⁺)\nE⁰′ = 0.180 V at pH 7\n(E⁰ = 0.594 V at pH_ref 0)\nNernstian", style=solid, color="#2E2E2E", fontcolor="#2E2E2E", dir=both];
+  s3 -> s2 [label="ET2 · +2 e⁻ (+2 H⁺)\nE⁰′ = -0.241 V at pH 7\n(E⁰ = 0.173 V at pH_ref 0)\nNernstian", style=solid, color="#2E2E2E", fontcolor="#2E2E2E", dir=both];
+  s1 -> s2 [label="C1 · first order\nk_eff = 0.0672 s⁻¹ at pH 7 (k = 25.6)\nonly the base form reacts (pKa 9.58)", style=solid, color="#2E2E2E", fontcolor="#2E2E2E"];
+  {rank=same; s3;}
+  {rank=same; s1; s2;}
+  {rank=same; s0;}
+  top [style=invis, shape=point, width=0.01];
+  {rank=min; top;}
+  top -> s3 [style=invis];
+}

@@ -1,0 +1,7 @@
+# Ideal Langmuir layer
+S0(ads) = S1(ads) + e
+#
+# The variables list:
+#   Γ_T (S.Gamma) = 1e-10 mol/cm²
+#   E⁰′ (SC[S1/S0].E0) = 0.2 V
+#   kinetics (SC[S1/S0].kinetics): Nernstian

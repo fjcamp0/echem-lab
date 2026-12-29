@@ -1,0 +1,123 @@
+# echem-lab fit configuration. Apply it to a folder with:
+#   cd echem-lab && uv run python fit_folder.py --data-dir <folder> --config <this file>
+# Units: V, cm²/s, mM, cm/s, s⁻¹, mol/cm², M⁻¹ s⁻¹, Ω, mm². Simulated by
+# echemlab.mixed on echem-lab's native solver (not Soft Potato). Cite the
+# papers in mixed.MIXED_CITATIONS:
+#   laviron1979, roullier_laviron1983, wopschall1967, britz2005;
+# and echem-lab itself (see echem-lab/CITATION.md).
+schema: 2
+network:
+  rate_convention: IUPAC
+  name: Med in solution
+  pH: null
+  pH_ref: 0.0
+  species:
+  - name: Med
+    phase: sol
+    D_cm2_s: 6.9e-06
+    amount: 0.0
+  - name: Medp
+    phase: sol
+    D_cm2_s: 6.6e-06
+    amount: 0.0
+  - name: Med2p
+    phase: sol
+    D_cm2_s: 6.6e-06
+    amount: 0.0
+  - name: S0
+    phase: ads
+  - name: S1
+    phase: ads
+  phases:
+    ads:
+      Gamma: ads.S.Gamma
+  reactions:
+  - label: sol.ET1
+    lhs:
+      Medp: 1
+    rhs:
+      Med: 1
+    electrons: 1
+    protons: 0
+    law: bv
+    params:
+      E0: sol.ET1.E0
+      k0: sol.ET1.k0
+      alpha: sol.ET1.alpha
+  - label: sol.ET2
+    lhs:
+      Med2p: 1
+    rhs:
+      Medp: 1
+    electrons: 1
+    protons: 0
+    law: bv
+    params:
+      E0: sol.ET2.E0
+      k0: sol.ET2.k0
+      alpha: sol.ET2.alpha
+  - label: ads.ET1
+    lhs:
+      S1: 1
+    rhs:
+      S0: 1
+    electrons: 1
+    protons: 0
+    law: bv
+    params:
+      E0: ads.ET1.E0
+      k0: ads.ET1.ks
+      alpha: ads.ET1.alpha
+  - label: X1
+    lhs:
+      Medp: 1
+    rhs:
+      S1: 1
+    electrons: 0
+    protons: 0
+    law: langmuir
+    params:
+      k_ads: X1.k_ads
+      k_des: X1.k_des
+  values:
+    sol.ET1.E0: 0.21
+    sol.ET1.k0: 0.005
+    sol.ET1.alpha: 0.5
+    sol.ET2.E0: 0.415
+    sol.ET2.k0: 0.005
+    sol.ET2.alpha: 0.5
+    ads.ET1.E0: 0.19
+    ads.ET1.ks: 3.5
+    ads.ET1.alpha: 0.5
+    ads.S.Gamma: 1.3e-09
+    X1.k_ads: 0.0
+    X1.k_des: 0.35
+electrode:
+  geometry: sphere
+  area_mm2: 7.07
+  radius_um: 10.0
+  length_mm: 1.0
+waveform:
+  technique: CV
+  E_start: -0.1
+  E_vertex: 0.7
+  scan_rate_V_s: 0.2
+  n_cycles: 1
+  E_step: -0.5
+  duration_s: 2.0
+fit:
+- ads.S.Gamma
+- ads.ET1.E0
+- ads.ET1.ks
+- X1.k_des
+max_iterations: 60
+read:
+  potential: 0
+  current: 1
+  time: null
+  current_unit: nA
+  pattern: med_sphere_*.txt
+numerics:
+  rtol: 1.0e-08
+  mesh_refine: 1.0
+  engine: native

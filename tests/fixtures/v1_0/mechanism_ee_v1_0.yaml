@@ -1,0 +1,37 @@
+# echem-lab mechanism. Load it in the app's mechanism builder.
+# Units: D cm²/s, c mM, E0 V (at pH_ref when H⁺ > 0), k0 cm/s,
+# k s⁻¹ (first order) or M⁻¹ s⁻¹ (second order). .nan = still to fill in.
+schema: 1
+mechanism:
+  name: EE
+  species:
+  - name: Med
+    D_cm2_s: .nan
+    c_mM: 1.0
+  - name: Med+
+    D_cm2_s: .nan
+    c_mM: 0.0
+  - name: Med2+
+    D_cm2_s: .nan
+    c_mM: 0.0
+  transfers:
+  - ox: Med+
+    red: Med
+    E0: .nan
+    n: 1
+    k0_cm_s: null
+    alpha: 0.5
+    protons: 0
+  - ox: Med2+
+    red: Med+
+    E0: .nan
+    n: 1
+    k0_cm_s: null
+    alpha: 0.5
+    protons: 0
+  chemistry: []
+  pH: null
+  pH_ref: 0.0
+  notes: Two sequential one-electron oxidations, usually in an organic electrolyte.
+    Fill in E0 of each couple vs. your reference; add a comproportionation step (Med2+
+    + Med -> 2 Med+) only if your conditions need it.

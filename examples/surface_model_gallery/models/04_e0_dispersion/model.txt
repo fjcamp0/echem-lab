@@ -1,0 +1,9 @@
+# E⁰′ dispersion (σ = 50 mV)
+S0(ads) = S1(ads) + e
+#
+# The variables list:
+#   Γ_T (S.Gamma) = 1e-10 mol/cm²
+#   E⁰′ (SC[S1/S0].E0) = 0.2 V
+#   kinetics (SC[S1/S0].kinetics): Nernstian
+# Set in the Surface layer form (Tables), not in the text:
+#   Gaussian E⁰′ dispersion σ = 0.05 V

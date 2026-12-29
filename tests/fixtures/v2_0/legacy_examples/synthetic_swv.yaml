@@ -1,0 +1,51 @@
+# echem-lab fit configuration. Apply it to a folder with:
+#   cd echem-lab && uv run python fit_folder.py --data-dir <folder> --config <this file>
+# Units: V, cm²/s, mM, cm/s, mm², µm. Simulated by echem-lab's native solver
+# (echemlab.solution, numerics.engine: native), not Soft Potato. Cite echem-lab
+# (see echem-lab/CITATION.md).
+schema: 2
+chemistry:
+  E0: 0.0
+  n: 1
+  D_ox_cm2_s: 7.0e-06
+  D_red_cm2_s: 7.0e-06
+  c_ox_mM: 1.0
+  c_red_mM: 0.0
+  kinetics: butler_volmer
+  k0_cm_s: 0.02
+  alpha: 0.5
+  mechanism: E
+  k_chem_s: 1.0
+electrode:
+  geometry: planar
+  radius_um: 5.0
+  length_mm: 1.0
+  disc_radius_mm: 1.5
+waveform:
+  technique: SWV
+  E_start: 0.35
+  E_vertex: -0.5
+  scan_rate_V_s: 0.1
+  n_cycles: 1
+  E_step: -0.5
+  duration_s: 2.0
+  pulse:
+    E_end: -0.25
+    step_V: 0.005
+    t_pulse_s: 0.02
+    amplitude_V: 0.025
+    sampling: sampled
+fit:
+- E0
+- k0_cm_s
+max_iterations: 60
+read:
+  potential: 0
+  current: 1
+  time: null
+  current_unit: µA
+  pattern: swv_*.txt
+numerics:
+  rtol: 1.0e-08
+  mesh_refine: 1.0
+  engine: auto

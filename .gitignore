@@ -1,0 +1,7 @@
+# Build metadata written by an editable install.
+*.egg-info/
+.venv/
+__pycache__/
+
+# macOS Finder metadata.
+.DS_Store

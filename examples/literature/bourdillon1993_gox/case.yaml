@@ -1,0 +1,84 @@
+# echem-lab literature case: a fit.yaml plus a `case:` block. Load it in the
+# app (Simulate → Load literature case, or Session → Load), with echemlab.api.load_model,
+# or with echemlab.literature.read_case, which also reads the targets.
+#
+# Glucose oxidase (GOx) catalysing the oxidation of glucose through a one-electron mediator
+# (Bourdillon, Demaille, Moiroux & Savéant 1993), in the paper's pseudo-first-order limit
+# σ → 0 (glucose in large excess, C_P⁰ small): the mediator P is oxidised at the electrode,
+# P − e⁻ ⇌ Q, and the reduced enzyme returns Q to P, FADH₂ + 2Q → FAD + 2P (eq. 3), which
+# with the enzyme's steady state and σ = 0 is −d[Q]/dt = 2k₃C_E⁰[Q] (p. 3): an EC′ with
+# k′ = 2k₃C_E⁰.
+# - The full scheme (eq. I with σ > 0: the ping-pong reductive half-reaction k₁, k₋₁, k₂
+#   saturating in glucose, the enzyme's two one-electron steps of Scheme II) is NOT
+#   expressible: echem-lab has no Michaelis–Menten step, and second_order takes ≤ 1
+#   product. Here the enzyme's whole cycle is the one first-order step C1 (2.1 note).
+# - Each row is one printed k₃ (Figs. 3–5 captions, pp. 5–6: ferrocenemethanol, ferrocene-
+#   carboxylate, (dimethylammonio)methylferrocene) at the mediator's E⁰ (Table I, p. 5), in
+#   Fig. 1's conditions (p. 3): C_E⁰ = 2.7 µM, v = 0.08 V/s, 25 °C; C1.k = 2k₃C_E⁰.
+# - D = 7e-6 cm²/s: printed, "around 7 × 10⁻⁶" for the ferrocenes (p. 4). C_P⁰ = 10 µM:
+#   CHOSEN within the paper's 2.5–100 µM (p. 4); it scales the current, not ψ. Planar 1 mm²:
+#   CHOSEN (the electrode is not described in the pages read). CV from −0.1 to 0.9 V vs SCE:
+#   CHOSEN (Fig. 1 runs −0.2 to 0.55 V; the plateau is read 0.53–0.71 V past E⁰).
+# - The enzyme's diffusion (4e-7 cm²/s, p. 4) and the glucose are not species: the paper
+#   treats both as immobile and constant (p. 4), which is what the first-order step means.
+schema: 2
+network:
+  rate_convention: IUPAC
+  name: GOx/glucose with a ferrocene mediator, pseudo-first-order (Bourdillon 1993)
+  reference: SCE
+  species:
+  - {name: Q, phase: sol, D_cm2_s: 7.0e-06, amount: 0.0}
+  - {name: P, phase: sol, D_cm2_s: 7.0e-06, amount: 0.01}
+  reactions:
+  - {label: ET1, lhs: {Q: 1}, rhs: {P: 1}, electrons: 1, protons: 0, law: bv,
+     params: {E0: ET1.E0}}
+  - {label: C1, lhs: {Q: 1}, rhs: {P: 1}, electrons: 0, protons: 0, law: mass_action,
+     params: {kf: C1.k}}
+  values: {ET1.E0: 0.19, C1.k: 32.4}
+electrode: {geometry: planar, area_mm2: 1.0}
+waveform: {technique: CV, E_start: -0.1, E_vertex: 0.9, scan_rate_V_s: 0.08}
+numerics: {rtol: 1.0e-08, mesh_refine: 1.0, engine: auto}
+fit: [C1.k]
+case:
+  key: bourdillon1993_gox
+  type: "EC′ enzymatic"
+  label: "Bourdillon 1993, GOx"
+  title: "Glucose oxidase with a ferrocene mediator, pseudo-first-order EC′ (Bourdillon
+    1993)"
+  caption: "The catalytic plateau i = FSC_P⁰√(D·2k₃C_E⁰) gives the enzyme's rate constant;
+    k₃ rises a hundredfold from pH 4.25 to 8.4."
+  citation: "Bourdillon, C.; Demaille, C.; Moiroux, J.; Savéant, J.-M. New insights into
+    the enzymatic catalysis of the oxidation of glucose by native and recombinant glucose
+    oxidase mediated by electrochemically generated one-electron redox cosubstrates. J.
+    Am. Chem. Soc. 115 (1993) 2–10."
+  doi: 10.1021/ja00054a001
+  source: "Eq. I and its first-order limit, p. 3; λ (eq. II), σ (eq. III), the plateau
+    (eq. VIII) and i_p⁰ = 0.446FSC_P⁰(DFv/RT)^½, p. 4; Table I (E⁰), p. 5; k₃ in the captions
+    of Fig. 3 (p. 5), Figs. 4–5 (p. 6); Fig. 1 conditions, p. 3"
+  short_citation: Bourdillon, Demaille, Moiroux, Savéant, J. Am. Chem. Soc. 115 (1993) 2–10
+  potentials: "vs SCE, as Table I (p. 5); declared"
+  sample_mV: 0.5
+  # σ = 0 plateau: i/(FSC_P⁰√(DFv/RT)) = λ^½ exactly (eq. VIII → 1 as σ → 0, times 0.446·
+  # i_p/i_p⁰); 0.003 in ψ is ≤ 2 % in k₃ at the smallest λ (0.095)
+  tolerance: {psi_end: 0.003, psi_p: 0.002}
+  # provenance of every constant (literature.case_tables: README, manual ch. 8)
+  parameters:
+    "D.*": "printed: \"around 7 × 10⁻⁶ cm² s⁻¹\" for the ferrocenes, p. 4"
+    "c.P": "chosen: 10 µM, within the paper's C_P⁰ = 2.5–100 µM (p. 4)"
+    "c.Q": "chosen: none in the bulk (P is the reduced form, p. 2)"
+    "ET1.E0": "printed: ferrocenemethanol 0.190 V vs SCE, Table I p. 5; rows set their mediator's"
+    "C1.k": "inferred: 2k₃C_E⁰ (p. 3) with k₃ = 6.0 × 10⁶ M⁻¹ s⁻¹ (ferrocenemethanol, pH 7, Fig. 3 caption p. 5) and C_E⁰ = 2.7 µM (Fig. 1, p. 3); rows set their own"
+  targets:
+  # no enzyme: the mediator's reversible wave, i_p⁰ = 0.446 FSC_P⁰(DFv/RT)^½ (p. 4)
+  - {label: no enzyme, set: {C1.k: 0.0}, expect: {psi_p: 0.4463}}
+  # psi_end = λ^½ = √(2k₃C_E⁰RT/(Fv)), k₃ of each caption, which prints k₃ × 10⁻⁵ in
+  # M⁻¹ s⁻¹: k₃ = printed value × 10⁵
+  - {label: FcMeOH pH 4.25, set: {ET1.E0: 0.19, C1.k: 0.378}, expect: {psi_end: 0.3484}}
+  - {label: FcMeOH pH 6.0, set: {ET1.E0: 0.19, C1.k: 6.21}, expect: {psi_end: 1.4122}}
+  - {label: FcMeOH pH 7.0, set: {ET1.E0: 0.19, C1.k: 32.4}, expect: {psi_end: 3.2258}}
+  - {label: FcMeOH pH 8.4, set: {ET1.E0: 0.19, C1.k: 64.8}, expect: {psi_end: 4.5619}}
+  - {label: FcCOO pH 5.6, set: {ET1.E0: 0.29, C1.k: 0.297}, expect: {psi_end: 0.3088}}
+  - {label: FcCOO pH 7.85, set: {ET1.E0: 0.29, C1.k: 1.188}, expect: {psi_end: 0.6177}}
+  - {label: FcCH2NMe2H pH 5.0, set: {ET1.E0: 0.37, C1.k: 2.97}, expect: {psi_end: 0.9766}}
+  - {label: FcCH2NMe2H pH 6.0, set: {ET1.E0: 0.37, C1.k: 17.82}, expect: {psi_end: 2.3923}}
+  - {label: FcCH2NMe2H pH 7.0, set: {ET1.E0: 0.37, C1.k: 54.0}, expect: {psi_end: 4.1644}}

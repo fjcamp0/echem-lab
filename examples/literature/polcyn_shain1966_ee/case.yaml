@@ -1,0 +1,88 @@
+# echem-lab literature case: a fit.yaml plus a `case:` block. Load it in the
+# app (Simulate → Load literature case, or Session → Load), with echemlab.api.load_model,
+# or with echemlab.literature.read_case, which also reads the targets.
+#
+# Two reversible one-electron reductions in a row, A + e⁻ ⇌ B, B + e⁻ ⇌ C (Polcyn & Shain
+# 1966, case R–R), and the statistical two-centre limit of Flanagan, Margel, Bard & Anson
+# 1978. The file is the paper's experimental system: Cu(II) → Cu(I) → Cu(Hg) in 1 M
+# NH₃/NH₄Cl, 2.5 mM, CV from −0.11 V vs SCE at 1.16 V/s (Fig. 6, p. 374); the theory rows
+# move E⁰₂ (and E⁰₁) to set ΔE⁰ = E⁰₂ − E⁰₁, the paper's sign (negative: B harder to reduce).
+# - E⁰₁ = −0.24, E⁰₂ = −0.50 V vs SCE: the polarographic E_1/2 the paper quotes (Lingane,
+#   p. 374), taken as E⁰′ (equal D, reversible).
+# - D = 1e-5 cm²/s for A, B, C: CHOSEN (not printed; the theory takes one D, eqs. 17–19).
+#   Cu(Hg) dissolves in the mercury drop: here C is a solution species with the same D, as
+#   the theory treats it. Planar 1 mm²: CHOSEN (the drop's area is not printed; at 1.16
+#   V/s the paper calls the spherical correction negligible, p. 375).
+# - Both steps Nernstian (k_s > 1.5 cm/s, p. 375). No comproportionation step: with equal D
+#   it does not change the CV of reversible couples.
+# - The EE template is this structure with its E⁰ empty (NaN).
+schema: 2
+network:
+  rate_convention: IUPAC
+  name: Cu(II)/Cu(I)/Cu(Hg) in 1 M NH3/NH4Cl (Polcyn & Shain 1966)
+  reference: SCE
+  species:
+  - {name: A, phase: sol, D_cm2_s: 1.0e-05, amount: 2.5}
+  - {name: B, phase: sol, D_cm2_s: 1.0e-05, amount: 0.0}
+  - {name: C, phase: sol, D_cm2_s: 1.0e-05, amount: 0.0}
+  reactions:
+  - {label: ET1, lhs: {A: 1}, rhs: {B: 1}, electrons: 1, protons: 0, law: bv,
+     params: {E0: ET1.E0}}
+  - {label: ET2, lhs: {B: 1}, rhs: {C: 1}, electrons: 1, protons: 0, law: bv,
+     params: {E0: ET2.E0}}
+  values: {ET1.E0: -0.24, ET2.E0: -0.5}
+electrode: {geometry: planar, area_mm2: 1.0}
+waveform: {technique: CV, E_start: -0.11, E_vertex: -0.75, scan_rate_V_s: 1.16}
+numerics: {rtol: 1.0e-08, mesh_refine: 1.0, engine: auto}
+fit: [ET1.E0, ET2.E0]
+case:
+  key: polcyn_shain1966_ee
+  type: "EE"
+  label: "Polcyn & Shain 1966"
+  title: "Two-wave EE: two reversible electrons in a row (Polcyn & Shain 1966)"
+  caption: "Two one-electron waves when E⁰₂ lies well below E⁰₁, one broad wave as they
+    meet, a two-electron wave beyond; the statistical ΔE⁰ = −(RT/F) ln 4 looks exactly
+    like one electron, at twice the current."
+  citation: "Polcyn, D. S.; Shain, I. Multistep charge transfers in stationary electrode
+    polarography. Anal. Chem. 38 (1966) 370–375. Statistical limit: Flanagan, J. B.;
+    Margel, S.; Bard, A. J.; Anson, F. C. Electron transfer to and from molecules
+    containing multiple, noninteracting redox centers. Electrochemical oxidation of
+    poly(vinylferrocene). J. Am. Chem. Soc. 100 (1978) 4248–4253."
+  doi: 10.1021/ac60235a002; 10.1021/ja00481a040
+  source: "Polcyn & Shain: R–R text p. 371 (ΔE⁰ = 0: E_p − E_1/2 about 21 mV; the
+    two-electron limit: 2^3/2 the height, E_p − E_1/2 = 14.25 mV); Fig. 2 p. 372 (ΔE⁰ =
+    −180, 0, +180 mV); E_p − E⁰ = −28.5/n mV p. 373; Cu(II): E_1/2 p. 374, Fig. 6 p. 374,
+    peak separation 258 ± 5 mV p. 375. Flanagan 1978: eq. 5 p. 4249 (E⁰ spacing), eq. 9
+    and the 58 mV peak separation p. 4250"
+  short_citation: Polcyn, Shain, Anal. Chem. 38 (1966) 370–375; Flanagan, Margel, Bard, Anson, J. Am. Chem. Soc. 100 (1978) 4248–4253
+  potentials: "vs SCE, as the paper's Cu(II) data (p. 374); declared"
+  sample_mV: 0.5
+  # Ep1/psi_p1 read the first of two waves; the 2-electron and merged waves have one peak
+  tolerance: {Ep_mV: 1.0, psi_p: 0.01, Ep1_mV: 1.0, psi_p1: 0.01, n_dEp_mV: 1.0,
+    dEp12_mV: 5.0}
+  # provenance of every constant (literature.case_tables: README, manual ch. 8)
+  parameters:
+    "D.*": "chosen: one D for every species, as the theory (eqs. 17–19); not printed"
+    "c.A": "printed: 2.5 × 10⁻³ M Cu(II), Figs. 5–6 and Table IV, p. 374"
+    "c.*": "chosen: none in the bulk"
+    "ET1.E0": "printed: E_1/2 of Cu(II)/Cu(I), −0.24 V vs SCE (Lingane), p. 374; rows set their own"
+    "ET2.E0": "printed: E_1/2 of Cu(I)/Cu(Hg), −0.50 V vs SCE, p. 374; rows set ΔE⁰"
+  targets:
+  # Cu(II), 1.16 V/s: separation of the forward peaks I and II, 258 ± 5 mV over 0.059–23.2
+  # V/s (p. 375; the paper's own ± 5)
+  - {label: Cu(II) peaks I-II, expect: {dEp12_mV: 258.0}}
+  # ΔE⁰ = −180 mV (Fig. 2A): two waves, the first that of one reversible electron, E_p − E⁰
+  # = −28.5 mV (p. 373) and √πχ_p = 0.4463 (Nicholson & Shain 1964 Table I); the foot of
+  # wave II adds −0.8 mV and +0.6 % here (within 0.01 mV at ΔE⁰ = −560 mV)
+  - {label: dE0 -180 mV, set: {ET2.E0: -0.42}, expect: {Ep1_mV: -28.5, psi_p1: 0.4463}}
+  # ΔE⁰ = 0 (Fig. 2C): one wave, "E_p − E_1/2 is about 21 mv" (p. 371), E_1/2 = E⁰
+  - {label: dE0 0, set: {ET2.E0: -0.24}, expect: {Ep_mV: -21.0}}
+  # ΔE⁰ = −(RT/F) ln 4 = −35.62 mV at 25 °C (the engine's RT/F, 25.6926 mV) (Flanagan eq. 5, n = 2): the wave of one
+  # electron at E_m⁰ = E⁰₁ − (RT/F) ln 2, E_p = −17.81 − 28.50 mV, twice its current (eq. 9),
+  # n ΔE_p "58 mV (25 °C)" (p. 4250)
+  - {label: statistical, set: {ET2.E0: -0.2756175}, expect: {Ep_mV: -46.30,
+     psi_p: 0.8926, n_dEp_mV: 58.0}}
+  # ΔE⁰ = +300 mV (B easier: Fig. 2D at +180 is already there): the two-electron wave at
+  # (E⁰₁ + E⁰₂)/2 = −0.25 V, E_p − E⁰ = −14.25 mV (p. 371), 2^3/2 × 0.4463 = 1.2623
+  - {label: dE0 +300 mV, set: {ET1.E0: -0.40, ET2.E0: -0.10}, expect: {Ep_mV: 135.75,
+     psi_p: 1.2623}}

@@ -1,0 +1,51 @@
+# echem-lab mechanism. Load it in the app's mechanism builder.
+# Units: D cm²/s, c mM, E0 V (at pH_ref when H⁺ > 0), k0 cm/s,
+# k s⁻¹ (first order) or M⁻¹ s⁻¹ (second order). .nan = still to fill in.
+schema: 2
+mechanism:
+  name: Dopamine (2e⁻/2H⁺, cyclization)
+  species:
+  - name: DA
+    D_cm2_s: 5.4e-06
+    c_mM: 1.0
+  - name: DAQ
+    D_cm2_s: 5.4e-06
+    c_mM: 0.0
+  - name: LDAC
+    D_cm2_s: 5.4e-06
+    c_mM: 0.0
+  - name: DAC
+    D_cm2_s: 5.4e-06
+    c_mM: 0.0
+  transfers:
+  - ox: DAQ
+    red: DA
+    E0: 0.594496
+    n: 2
+    k0_cm_s: null
+    alpha: 0.5
+    protons: 2
+  - ox: DAC
+    red: LDAC
+    E0: 0.172878
+    n: 2
+    k0_cm_s: null
+    alpha: 0.5
+    protons: 2
+  chemistry:
+  - kind: first_order
+    reactants:
+    - DAQ
+    products:
+    - LDAC
+    k: 25.6
+    kb: null
+    pKa: 9.58
+    active_form: base
+  pH: 7.0
+  pH_ref: 0.0
+  notes: 'Young & Babbitt 1983 (J. Org. Chem. 48, 562): kc 25.6 s⁻¹ at 25 °C with
+    the quinone''s amine pKa 9.58, D 0.54e-5 cm²/s; E⁰ vs SCE at pH 0 inferred from
+    peak midpoints. Both couples Nernstian (no k⁰ in the paper); adsorption on carbon
+    is not modelled. Literature case: Young & Babbitt 1983, dopamine.'
+  reference: SCE

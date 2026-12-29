@@ -1,0 +1,70 @@
+# Surface model gallery (examples/surface_model_gallery): Frumkin phase transition (νGθ_T = 7).
+# The gallery's values, not fitted to any data: start values to edit.
+# echem-lab fit configuration. Apply it to a folder with:
+#   cd echem-lab && uv run python fit_folder.py --data-dir <folder> --config <this file>
+# Units: V, s⁻¹, mol/cm², s, mm². Simulated by echemlab.surface (not Soft
+# Potato): cite the papers in surface.SURFACE_CITATIONS.
+schema: 2
+network:
+  rate_convention: IUPAC
+  pH: null
+  pH_ref: 0.0
+  species:
+  - name: S0
+    phase: ads
+  - name: S1
+    phase: ads
+  phases:
+    ads:
+      Gamma: S.Gamma
+      beta: S.beta
+      gamma: S.gamma
+      lambda: S.lambda
+      mu: S.mu
+  reactions:
+  - label: ET1
+    lhs:
+      S1: 1
+    rhs:
+      S0: 1
+    electrons: 1
+    protons: 0
+    law: bv
+    params:
+      E0: ET1.E0
+      k0: ET1.ks
+      alpha: ET1.alpha
+  values:
+    ET1.E0: 0.2
+    ET1.ks: 1000.0
+    ET1.alpha: 0.5
+    S.Gamma: 1.0e-10
+    S.beta: 3.5
+    S.gamma: 0.0
+    S.lambda: 3.5
+    S.mu: 0.0
+electrode:
+  geometry: planar
+  area_mm2: 7.07
+  radius_um: 5.0
+  length_mm: 1.0
+waveform:
+  technique: CV
+  E_start: -0.2
+  E_vertex: 0.6
+  scan_rate_V_s: 0.1
+  n_cycles: 1
+  E_step: -0.5
+  duration_s: 2.0
+fit:
+- S.Gamma
+- ET1.E0
+- S.lambda
+- ET1.ks
+max_iterations: 80
+read:
+  potential: 0
+  current: 1
+  time: null
+  current_unit: µA
+  pattern: '*.txt'

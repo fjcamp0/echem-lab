@@ -1,0 +1,10 @@
+# Kinetic finite film (τ = 1 s, k_s = 1 s⁻¹)
+S0(film) = S1(film) + e
+#
+# The variables list:
+#   Γ_T (S.Gamma) = 1e-10 mol/cm²
+#   τ = d²/D_ct (S.tau_film) = 1 s
+#   E⁰′ (SC[S1/S0].E0) = 0.2 V
+#   kinetics (SC[S1/S0].kinetics): Butler–Volmer
+#   k_s (SC[S1/S0].ks) = 1 s⁻¹
+#   α (SC[S1/S0].alpha) = 0.5
